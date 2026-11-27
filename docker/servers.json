@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Doldam Hospital DB",
+      "Group": "Hospital Servers",
+      "Host": "doldam-db",
+      "Port": 5432,
+      "MaintenanceDB": "doldam_hospital_db",
+      "Username": "postgres",
+      "SSLMode": "prefer"
+    }
+  }
+}
