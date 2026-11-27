@@ -1,0 +1,44 @@
+services:
+  doldam-db:
+    image: postgres:16-alpine
+    container_name: doldam-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: doldam_hospital_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: doldam123
+    volumes:
+      - doldam_pgdata:/var/lib/postgresql/data
+      - ./docker/init_postgres.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d doldam_hospital_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  doldam-pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: doldam-pgadmin
+    restart: unless-stopped
+    ports:
+      - "5051:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: heng525555@gmai.com
+      PGADMIN_DEFAULT_PASSWORD: Leangheng123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+    volumes:
+      - ./docker/servers.json:/pgadmin4/servers.json:ro
+      - doldam_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      doldam-db:
+        condition: service_healthy
+
+volumes:
+  doldam_pgdata:
+    driver: local
+  doldam_pgadmin_data:
+    driver: local
