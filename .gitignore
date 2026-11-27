@@ -1,0 +1,16 @@
+## Visual Studio / .NET Build Artifacts
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+
+## Windows System Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## Logs
+*.log
