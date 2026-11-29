@@ -3,9 +3,6 @@ using HospitalManagementSystem.Helpers;
 
 namespace HospitalManagementSystem.Views
 {
-    /// <summary>
-    /// Shared base UserControl providing common MVP view feedback helpers and clinical styling.
-    /// </summary>
     public class BaseHospitalView : UserControl, IHospitalView
     {
         public BaseHospitalView()

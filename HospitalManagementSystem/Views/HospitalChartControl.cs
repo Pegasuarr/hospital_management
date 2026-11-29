@@ -101,7 +101,7 @@ namespace HospitalManagementSystem.Views
                 int barHeight = (int)((float)dp.Value / maxVal * plotHeight);
                 int y = topPadding + plotHeight - barHeight;
 
-                // Flat clinical bar (no gradient)
+                // Draw bar
                 var barRect = new Rectangle(x, y, barWidth, barHeight);
                 if (barHeight > 4)
                 {

@@ -7,36 +7,33 @@ using System.Windows.Forms;
 
 namespace HospitalManagementSystem.Helpers
 {
-    /// <summary>
-    /// Centralized design tokens, typography, and component factories for Doldam Hospital.
-    /// </summary>
     public static class UITheme
     {
-        // --- Clinical Palette (No purple gradients; clean medical navy, slate, teal & blue) ---
-        public static readonly Color NavyDark = Color.FromArgb(11, 25, 44);        // #0B192C - Deep clinical sidebar
-        public static readonly Color NavyMedium = Color.FromArgb(22, 42, 69);      // #162A45 - Active nav item
-        public static readonly Color NavyHover = Color.FromArgb(32, 56, 88);       // #203858 - Hover nav item
-        public static readonly Color PrimaryBlue = Color.FromArgb(14, 116, 144);   // #0E7490 - Clinical Teal-Blue primary
+        // Brand & surface colors
+        public static readonly Color NavyDark = Color.FromArgb(11, 25, 44);
+        public static readonly Color NavyMedium = Color.FromArgb(22, 42, 69);
+        public static readonly Color NavyHover = Color.FromArgb(32, 56, 88);
+        public static readonly Color PrimaryBlue = Color.FromArgb(14, 116, 144);
         public static readonly Color PrimaryBlueHover = Color.FromArgb(12, 96, 120);
-        public static readonly Color AccentBlue = Color.FromArgb(2, 132, 199);     // #0284C7 - Medical Sky Blue
-        public static readonly Color ClinicalTeal = Color.FromArgb(13, 148, 136);  // #0D9488 - Trauma / Clinical accent
-        public static readonly Color LightBlueBg = Color.FromArgb(240, 249, 255);  // #F0F9FF - Soft tint
-        public static readonly Color Background = Color.FromArgb(244, 247, 250);   // #F4F7FA - Crisp clinical canvas
+        public static readonly Color AccentBlue = Color.FromArgb(2, 132, 199);
+        public static readonly Color ClinicalTeal = Color.FromArgb(13, 148, 136);
+        public static readonly Color LightBlueBg = Color.FromArgb(240, 249, 255);
+        public static readonly Color Background = Color.FromArgb(244, 247, 250);
         public static readonly Color CardBg = Color.White;
-        public static readonly Color BorderColor = Color.FromArgb(218, 226, 236);  // #DAE2EC
-        public static readonly Color TextDark = Color.FromArgb(15, 23, 42);        // #0F172A
-        public static readonly Color TextMuted = Color.FromArgb(90, 104, 122);     // #5A687A
+        public static readonly Color BorderColor = Color.FromArgb(218, 226, 236);
+        public static readonly Color TextDark = Color.FromArgb(15, 23, 42);
+        public static readonly Color TextMuted = Color.FromArgb(90, 104, 122);
         public static readonly Color TextWhite = Color.White;
 
-        // --- Status Colors ---
-        public static readonly Color SuccessGreen = Color.FromArgb(16, 185, 129);  // #10B981
+        // Status colors
+        public static readonly Color SuccessGreen = Color.FromArgb(16, 185, 129);
         public static readonly Color SuccessBg = Color.FromArgb(236, 253, 245);
-        public static readonly Color WarningAmber = Color.FromArgb(217, 119, 6);   // #D97706
+        public static readonly Color WarningAmber = Color.FromArgb(217, 119, 6);
         public static readonly Color WarningBg = Color.FromArgb(254, 243, 199);
-        public static readonly Color DangerRed = Color.FromArgb(220, 38, 38);      // #DC2626
+        public static readonly Color DangerRed = Color.FromArgb(220, 38, 38);
         public static readonly Color DangerBg = Color.FromArgb(254, 242, 242);
 
-        // --- Intentional Typography System ---
+        // Typography
         private static readonly HashSet<string> InstalledFonts = new HashSet<string>(
             FontFamily.Families.Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
 

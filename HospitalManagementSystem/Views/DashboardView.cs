@@ -50,7 +50,7 @@ namespace HospitalManagementSystem.Views
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // Today appts + chart
             mainLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 8));   // spacing
 
-            // 1. Specific Doldam Header & Quick Actions Bar
+            // Header & quick actions
             var headerPanel = UITheme.CreateModuleHeader(
                 "Doldam Clinical Operations",
                 "Real-time patient census, trauma bay schedule, and monthly visit volume.",
@@ -72,7 +72,7 @@ namespace HospitalManagementSystem.Views
 
             mainLayout.Controls.Add(headerPanel, 0, 0);
 
-            // 2. KPI Cards Row (4 cards — zero purple, zero emoji, real vector badges)
+            // KPI cards
             var cardsLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -95,7 +95,7 @@ namespace HospitalManagementSystem.Views
             cardsLayout.Controls.Add(card4, 3, 0);
             mainLayout.Controls.Add(cardsLayout, 0, 1);
 
-            // 3. Bottom Row: Today's Appointments (58%) and Monthly Visit Volume (42%)
+            // Today's appointments and monthly volume chart
             var bottomLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,

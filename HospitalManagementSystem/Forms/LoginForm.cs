@@ -48,7 +48,7 @@ namespace HospitalManagementSystem.Forms
             splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46f));
             splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54f));
 
-            // --- Left Panel: Full-Bleed Real Photography ---
+            // Left panel: hospital photo and branding
             var pnlLeft = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -88,7 +88,7 @@ namespace HospitalManagementSystem.Forms
 
                     e.Graphics.DrawImage(buildingPhoto, targetRect, srcRect, GraphicsUnit.Pixel);
 
-                    // Top & bottom solid translucent scrims (no purple gradient)
+                    // Top and bottom overlays for text contrast
                     using (var topScrim = new SolidBrush(Color.FromArgb(195, 11, 25, 44)))
                     {
                         e.Graphics.FillRectangle(topScrim, 0, 0, imgW, 96);
@@ -162,7 +162,7 @@ namespace HospitalManagementSystem.Forms
 
             splitLayout.Controls.Add(pnlLeft, 0, 0);
 
-            // --- Right Panel: Clinical Sign-In Form ---
+            // Right panel: login form
             var pnlRight = new Panel
             {
                 Dock = DockStyle.Fill,

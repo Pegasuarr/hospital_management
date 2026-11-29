@@ -58,7 +58,7 @@ namespace HospitalManagementSystem.Forms
             BackColor = UITheme.Background;
             Font = UITheme.BodyFont;
 
-            // --- 1. Left Sidebar Panel (Dark Navy) ---
+            // Left sidebar
             pnlSidebar = new Panel
             {
                 Dock = DockStyle.Left,
@@ -213,7 +213,7 @@ namespace HospitalManagementSystem.Forms
 
             Controls.Add(pnlSidebar);
 
-            // --- 2. Top Header Bar ---
+            // Top header bar
             pnlTopBar = new Panel
             {
                 Dock = DockStyle.Top,
@@ -291,7 +291,7 @@ namespace HospitalManagementSystem.Forms
             };
             clockTimer.Start();
 
-            // --- 3. Main Content Area ---
+            // Main content area
             pnlContent = new Panel
             {
                 Dock = DockStyle.Fill,

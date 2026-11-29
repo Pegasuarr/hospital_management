@@ -14,7 +14,7 @@ namespace HospitalManagementSystem.Helpers
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-                // Flat clinical teal-blue shield background (no gradient)
+                // Shield background
                 using (var brush = new SolidBrush(UITheme.PrimaryBlue))
                 {
                     var rect = new Rectangle(2, 2, size - 4, size - 4);
