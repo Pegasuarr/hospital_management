@@ -28,7 +28,7 @@ namespace HospitalManagementSystem.Views
         private Panel pnlDoctorPreview = null!;
         private PictureBox picDoctorAvatar = null!;
         private Label lblDocName = null!;
-        private Label lblDocSpecSeason = null!;
+        private Label lblDocSpec = null!;
         private Label lblDocRoomStatus = null!;
 
         // Search & Filters
@@ -154,15 +154,15 @@ namespace HospitalManagementSystem.Views
             };
             pnlDoctorPreview.Controls.Add(lblDocName);
 
-            lblDocSpecSeason = new Label
+            lblDocSpec = new Label
             {
                 Text = "Specialty: General",
                 Location = new Point(74, 30),
                 Size = new Size(275, 18),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Regular),
+                Font = UITheme.SmallFont,
                 ForeColor = UITheme.TextDark
             };
-            pnlDoctorPreview.Controls.Add(lblDocSpecSeason);
+            pnlDoctorPreview.Controls.Add(lblDocSpec);
 
             lblDocRoomStatus = new Label
             {
@@ -388,7 +388,7 @@ namespace HospitalManagementSystem.Views
                 if (cmbDoctors.SelectedItem is Doctor doc)
                 {
                     lblDocName.Text = doc.FullName;
-                    lblDocSpecSeason.Text = string.IsNullOrWhiteSpace(doc.Season) ? $"Specialty: {doc.Specialization}" : $"Specialty: {doc.Specialization}  |  {doc.Season}";
+                    lblDocSpec.Text = $"Specialty: {doc.Specialization}";
                     lblDocRoomStatus.Text = $"Office: {doc.RoomNumber ?? "Main Office"}  |  {(doc.IsAvailable ? "Available" : "Busy")}";
                     lblDocRoomStatus.ForeColor = doc.IsAvailable ? UITheme.SuccessGreen : UITheme.WarningAmber;
 
@@ -414,7 +414,7 @@ namespace HospitalManagementSystem.Views
                 else
                 {
                     lblDocName.Text = "Selected Doctor: None";
-                    lblDocSpecSeason.Text = "Specialty: General";
+                    lblDocSpec.Text = "Specialty: General";
                     lblDocRoomStatus.Text = "Status: Please select a doctor";
                     picDoctorAvatar.Image = null;
                 }

@@ -105,7 +105,7 @@ namespace HospitalManagementSystem.Presenters
         {
             if (DoctorDataAccess.CleanDummyDoctorsAndSyncRoster())
             {
-                _view.ShowInfo("Doldam medical specialists across all 3 seasons synchronized successfully!\n\n18 Doctors available with photos, specialties, and rooms.",
+                _view.ShowInfo("Doldam medical specialists synchronized successfully!\n\n18 Doctors available with photos, specialties, and rooms.",
                     "Roster Synchronized");
             }
             else

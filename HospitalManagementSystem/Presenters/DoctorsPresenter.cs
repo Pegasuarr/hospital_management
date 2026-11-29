@@ -119,7 +119,7 @@ namespace HospitalManagementSystem.Presenters
             if (success)
             {
                 LoadDoctors();
-                _view.ShowInfo("Doldam Hospital Roster (18 doctors across Seasons 1-3) synchronized successfully!", "Roster Synchronized");
+                _view.ShowInfo("Doldam Hospital Roster (18 doctors) synchronized successfully!", "Roster Synchronized");
             }
             else
             {

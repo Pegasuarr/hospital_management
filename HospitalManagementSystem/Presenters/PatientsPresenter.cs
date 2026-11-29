@@ -81,8 +81,8 @@ namespace HospitalManagementSystem.Presenters
         public DataTable GetTopDoctorForSpecialty(string specialty)
         {
             string queryDoc = DatabaseHelper.IsPostgreSql
-                ? "SELECT FullName, Specialization, RoomNumber, Season, PhotoPath FROM Doctors WHERE LOWER(Specialization) = @Spec AND IsAvailable = TRUE AND IsActive = TRUE ORDER BY DoctorID ASC LIMIT 1"
-                : "SELECT TOP 1 FullName, Specialization, RoomNumber, Season, PhotoPath FROM Doctors WHERE LOWER(Specialization) = @Spec AND IsAvailable = 1 AND IsActive = 1 ORDER BY DoctorID ASC";
+                ? "SELECT FullName, Specialization, RoomNumber, PhotoPath FROM Doctors WHERE LOWER(Specialization) = @Spec AND IsAvailable = TRUE AND IsActive = TRUE ORDER BY DoctorID ASC LIMIT 1"
+                : "SELECT TOP 1 FullName, Specialization, RoomNumber, PhotoPath FROM Doctors WHERE LOWER(Specialization) = @Spec AND IsAvailable = 1 AND IsActive = 1 ORDER BY DoctorID ASC";
 
             return DatabaseHelper.ExecuteQuery(queryDoc, new[] { new Microsoft.Data.SqlClient.SqlParameter("@Spec", specialty.ToLowerInvariant()) });
         }

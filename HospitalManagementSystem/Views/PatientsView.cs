@@ -895,12 +895,11 @@ namespace HospitalManagementSystem.Views
                 if (dt.Rows.Count > 0)
                 {
                     string name = dt.Rows[0]["FullName"].ToString() ?? "";
-                    string season = dt.Rows[0]["Season"].ToString() ?? "Seasons 1-3";
                     string room = dt.Rows[0]["RoomNumber"]?.ToString() ?? "Clinic";
                     string photo = dt.Rows[0]["PhotoPath"]?.ToString() ?? "";
 
                     lblAssignDocName.Text = $"Available: {name}";
-                    lblAssignDocDetails.Text = $"{spec} Specialist • {season}\nOffice: {room}";
+                    lblAssignDocDetails.Text = $"{spec} Specialist\nOffice: {room}";
 
                     string? resolved = DoctorDataAccess.ResolvePhotoPath(photo);
                     if (!string.IsNullOrEmpty(resolved) && File.Exists(resolved))

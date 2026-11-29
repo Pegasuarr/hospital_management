@@ -11,26 +11,26 @@ namespace HospitalManagementSystem.DataAccess
 {
     public class DoctorDataAccess
     {
-        public static readonly (string FullName, string KoreanName, string Gender, string Specialization, string Phone, string Email, string Room, string Season, string PhotoFile)[] DrRomanticRoster =
+        public static readonly (string FullName, string KoreanName, string Gender, string Specialization, string Phone, string Email, string Room, string PhotoFile)[] DrRomanticRoster =
         {
-            ("Master Kim (Boo Yong-joo)", "김사부 / 부용주", "Male", "Heart", "+82 33-560-0001", "kimsabu@doldam.kr", "Surgery Suite 1", "Seasons 1, 2 & 3", "master_kim.png"),
-            ("Dr. Kang Dong-joo", "강동주", "Male", "General", "+82 33-560-0002", "kang.dongjoo@doldam.kr", "Trauma Suite 101", "Season 1 & Season 3", "kang_dongjoo.png"),
-            ("Dr. Yoon Seo-jung", "윤서정", "Female", "Heart", "+82 33-560-0003", "yoon.seojung@doldam.kr", "ER Fast Track 102", "Season 1 & Season 3", "yoon_seojung.png"),
-            ("Dr. Seo Woo-jin", "서우진", "Male", "General", "+82 33-560-0005", "seo.woojin@doldam.kr", "Surgery Suite 104", "Season 2 & Season 3", "seo_woojin.png"),
-            ("Dr. Cha Eun-jae", "차은재", "Female", "Lung", "+82 33-560-0006", "cha.eunjae@doldam.kr", "Cardiac Clinic 203", "Season 2 & Season 3", "cha_eunjae.png"),
-            ("Dr. Park Min-guk", "박민국", "Male", "Cancer", "+82 33-560-0004", "park.minguk@doldam.kr", "Director Suite 401", "Season 2 & Season 3", "park_minguk.png"),
-            ("Dr. Cha Jin-man", "차진만", "Male", "Heart", "+82 33-560-0007", "cha.jinman@doldam.kr", "Trauma Chief Suite 501", "Season 3", "cha_jinman.png"),
-            ("Dr. Bae Moon-jeong (\"Dr. Bones\")", "배문정", "Male", "General", "+82 33-560-0008", "bae.bones@doldam.kr", "Bone & Joint Clinic 301", "Season 2 & Season 3", "bae_moonjeong.png"),
-            ("Dr. Yoon Ah-reum", "윤아름", "Female", "General", "+82 33-560-0009", "yoon.ahreum@doldam.kr", "ER Observation 106", "Season 2 & Season 3", "yoon_ahreum.png"),
-            ("Dr. Jung In-soo", "정인수", "Male", "General", "+82 33-560-0010", "jung.insoo@doldam.kr", "ER Lead Room 105", "Seasons 1, 2 & 3", "jung_insoo.png"),
-            ("Dr. Do In-beom", "도인범", "Male", "General", "+82 33-560-0011", "do.inbeom@doldam.kr", "Surgery Clinic 103", "Season 1 & Season 2", "do_inbeom.png"),
-            ("Dr. Lee Sun-woong", "이선웅", "Male", "Lung", "+82 33-560-0012", "lee.sunwoong@doldam.kr", "Fellow Station 205", "Season 3", "lee_sunwoong.png"),
-            ("Dr. Jang Dong-hwa", "장동화", "Male", "General", "+82 33-560-0013", "jang.donghwa@doldam.kr", "Resident Room 108", "Season 3", "jang_donghwa.png"),
-            ("Dr. Yang Ho-joon", "양호준", "Male", "Cancer", "+82 33-560-0014", "yang.hojoon@doldam.kr", "Clinic Room 107", "Season 2 & Season 3", "yang_hojoon.png"),
-            ("Dr. Nam Do-il", "남도일", "Male", "General", "+82 33-560-0015", "nam.doil@doldam.kr", "OR Prep 201", "Seasons 1, 2 & 3", "nam_doil.png"),
-            ("Dr. Shim Hye-jin", "심혜진", "Female", "General", "+82 33-560-0016", "shim.hyejin@doldam.kr", "ICU Office 204", "Season 2", "shim_hyejin.png"),
-            ("Dr. Yeo Woon-young", "여운영", "Male", "General", "+82 33-560-0017", "director.yeo@doldam.kr", "Clinic Room 202", "Season 1 & Season 2", "yeo_woonyoung.png"),
-            ("Dr. Song Hyun-chul", "송현철", "Male", "General", "+82 33-560-0018", "song.hyunchul@doldam.kr", "Geosan Liaison Suite 303", "Season 1 & Season 2", "song_hyunchul.png")
+            ("Master Kim (Boo Yong-joo)", "김사부 / 부용주", "Male", "Heart", "+82 33-560-0001", "kimsabu@doldam.kr", "Surgery Suite 1", "master_kim.png"),
+            ("Dr. Kang Dong-joo", "강동주", "Male", "General", "+82 33-560-0002", "kang.dongjoo@doldam.kr", "Trauma Suite 101", "kang_dongjoo.png"),
+            ("Dr. Yoon Seo-jung", "윤서정", "Female", "Heart", "+82 33-560-0003", "yoon.seojung@doldam.kr", "ER Fast Track 102", "yoon_seojung.png"),
+            ("Dr. Seo Woo-jin", "서우진", "Male", "General", "+82 33-560-0005", "seo.woojin@doldam.kr", "Surgery Suite 104", "seo_woojin.png"),
+            ("Dr. Cha Eun-jae", "차은재", "Female", "Lung", "+82 33-560-0006", "cha.eunjae@doldam.kr", "Cardiac Clinic 203", "cha_eunjae.png"),
+            ("Dr. Park Min-guk", "박민국", "Male", "Cancer", "+82 33-560-0004", "park.minguk@doldam.kr", "Director Suite 401", "park_minguk.png"),
+            ("Dr. Cha Jin-man", "차진만", "Male", "Heart", "+82 33-560-0007", "cha.jinman@doldam.kr", "Trauma Chief Suite 501", "cha_jinman.png"),
+            ("Dr. Bae Moon-jeong (\"Dr. Bones\")", "배문정", "Male", "General", "+82 33-560-0008", "bae.bones@doldam.kr", "Bone & Joint Clinic 301", "bae_moonjeong.png"),
+            ("Dr. Yoon Ah-reum", "윤아름", "Female", "General", "+82 33-560-0009", "yoon.ahreum@doldam.kr", "ER Observation 106", "yoon_ahreum.png"),
+            ("Dr. Jung In-soo", "정인수", "Male", "General", "+82 33-560-0010", "jung.insoo@doldam.kr", "ER Lead Room 105", "jung_insoo.png"),
+            ("Dr. Do In-beom", "도인범", "Male", "General", "+82 33-560-0011", "do.inbeom@doldam.kr", "Surgery Clinic 103", "do_inbeom.png"),
+            ("Dr. Lee Sun-woong", "이선웅", "Male", "Lung", "+82 33-560-0012", "lee.sunwoong@doldam.kr", "Fellow Station 205", "lee_sunwoong.png"),
+            ("Dr. Jang Dong-hwa", "장동화", "Male", "General", "+82 33-560-0013", "jang.donghwa@doldam.kr", "Resident Room 108", "jang_donghwa.png"),
+            ("Dr. Yang Ho-joon", "양호준", "Male", "Cancer", "+82 33-560-0014", "yang.hojoon@doldam.kr", "Clinic Room 107", "yang_hojoon.png"),
+            ("Dr. Nam Do-il", "남도일", "Male", "General", "+82 33-560-0015", "nam.doil@doldam.kr", "OR Prep 201", "nam_doil.png"),
+            ("Dr. Shim Hye-jin", "심혜진", "Female", "General", "+82 33-560-0016", "shim.hyejin@doldam.kr", "ICU Office 204", "shim_hyejin.png"),
+            ("Dr. Yeo Woon-young", "여운영", "Male", "General", "+82 33-560-0017", "director.yeo@doldam.kr", "Clinic Room 202", "yeo_woonyoung.png"),
+            ("Dr. Song Hyun-chul", "송현철", "Male", "General", "+82 33-560-0018", "song.hyunchul@doldam.kr", "Geosan Liaison Suite 303", "song_hyunchul.png")
         };
 
         private static bool _rosterChecked = false;
@@ -51,8 +51,8 @@ namespace HospitalManagementSystem.DataAccess
                         foreach (var doc in DrRomanticRoster)
                         {
                             string upsertSql = @"
-                                INSERT INTO Doctors (FullName, KoreanName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsActive, IsAvailable)
-                                VALUES (@FullName, @KoreanName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, @Season, @PhotoPath, TRUE, TRUE)
+                                INSERT INTO Doctors (FullName, KoreanName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsActive, IsAvailable)
+                                VALUES (@FullName, @KoreanName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, @PhotoPath, TRUE, TRUE)
                                 ON CONFLICT (DoctorID) DO NOTHING;";
 
                             SqlParameter[] prms = new[]
@@ -64,7 +64,6 @@ namespace HospitalManagementSystem.DataAccess
                                 new SqlParameter("@PhoneNumber", doc.Phone),
                                 new SqlParameter("@Email", doc.Email),
                                 new SqlParameter("@RoomNumber", doc.Room),
-                                new SqlParameter("@Season", doc.Season),
                                 new SqlParameter("@PhotoPath", doc.PhotoFile)
                             };
                             DatabaseHelper.ExecuteNonQuery(upsertSql, prms);
@@ -135,15 +134,14 @@ namespace HospitalManagementSystem.DataAccess
                                 PhoneNumber = @PhoneNumber,
                                 Email = @Email,
                                 RoomNumber = @RoomNumber,
-                                Season = @Season,
                                 PhotoPath = @PhotoPath,
                                 IsActive = 1
                             WHERE FullName = @FullName;
                         END
                         ELSE
                         BEGIN
-                            INSERT INTO Doctors (FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, IsActive, IsAvailable, Season, PhotoPath)
-                            VALUES (@FullName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, 1, 1, @Season, @PhotoPath);
+                            INSERT INTO Doctors (FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, IsActive, IsAvailable, PhotoPath)
+                            VALUES (@FullName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, 1, 1, @PhotoPath);
                         END";
 
                     SqlParameter[] prms = new[]
@@ -154,7 +152,6 @@ namespace HospitalManagementSystem.DataAccess
                         new SqlParameter("@PhoneNumber", doc.Phone),
                         new SqlParameter("@Email", doc.Email),
                         new SqlParameter("@RoomNumber", doc.Room),
-                        new SqlParameter("@Season", doc.Season),
                         new SqlParameter("@PhotoPath", doc.PhotoFile)
                     };
 
@@ -174,7 +171,7 @@ namespace HospitalManagementSystem.DataAccess
         {
             EnsureDrRomanticRoster();
 
-            string query = @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsAvailable, IsActive 
+            string query = @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsAvailable, IsActive 
                              FROM Doctors 
                              ORDER BY DoctorID ASC";
             return DatabaseHelper.ExecuteQuery(query);
@@ -186,11 +183,11 @@ namespace HospitalManagementSystem.DataAccess
 
             List<Doctor> list = new List<Doctor>();
             string query = DatabaseHelper.IsPostgreSql
-                ? @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsAvailable, IsActive 
+                ? @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsAvailable, IsActive 
                    FROM Doctors 
                    WHERE IsActive = TRUE 
                    ORDER BY DoctorID ASC"
-                : @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsAvailable, IsActive 
+                : @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsAvailable, IsActive 
                    FROM Doctors 
                    WHERE IsActive = 1 
                    ORDER BY DoctorID ASC";
@@ -207,7 +204,6 @@ namespace HospitalManagementSystem.DataAccess
                     PhoneNumber = row["PhoneNumber"].ToString() ?? "",
                     Email = row["Email"]?.ToString(),
                     RoomNumber = row["RoomNumber"]?.ToString(),
-                    Season = row["Season"]?.ToString() ?? "Seasons 1-3",
                     PhotoPath = row["PhotoPath"]?.ToString(),
                     IsAvailable = row.Table.Columns.Contains("IsAvailable") && row["IsAvailable"] != DBNull.Value && Convert.ToBoolean(row["IsAvailable"]),
                     IsActive = Convert.ToBoolean(row["IsActive"])
@@ -218,7 +214,7 @@ namespace HospitalManagementSystem.DataAccess
 
         public DataTable SearchDoctors(string keyword, string specialization = "All", string status = "All")
         {
-            string query = @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsAvailable, IsActive 
+            string query = @"SELECT DoctorID, FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsAvailable, IsActive 
                              FROM Doctors 
                              WHERE 1=1 ";
 
@@ -226,7 +222,7 @@ namespace HospitalManagementSystem.DataAccess
 
             if (!string.IsNullOrWhiteSpace(keyword))
             {
-                query += " AND (FullName LIKE @Keyword OR Specialization LIKE @Keyword OR PhoneNumber LIKE @Keyword OR RoomNumber LIKE @Keyword OR Season LIKE @Keyword)";
+                query += " AND (FullName LIKE @Keyword OR Specialization LIKE @Keyword OR PhoneNumber LIKE @Keyword OR RoomNumber LIKE @Keyword)";
                 parameters.Add(new SqlParameter("@Keyword", $"%{keyword.Trim()}%"));
             }
 
@@ -265,11 +261,11 @@ namespace HospitalManagementSystem.DataAccess
         public int AddDoctor(Doctor doctor)
         {
             string query = DatabaseHelper.IsPostgreSql
-                ? @"INSERT INTO Doctors (FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsActive, IsAvailable)
-                   VALUES (@FullName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, @Season, @PhotoPath, @IsActive, @IsAvailable)
+                ? @"INSERT INTO Doctors (FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsActive, IsAvailable)
+                   VALUES (@FullName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, @PhotoPath, @IsActive, @IsAvailable)
                    RETURNING DoctorID;"
-                : @"INSERT INTO Doctors (FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, Season, PhotoPath, IsActive, IsAvailable)
-                   VALUES (@FullName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, @Season, @PhotoPath, @IsActive, @IsAvailable);
+                : @"INSERT INTO Doctors (FullName, Gender, Specialization, PhoneNumber, Email, RoomNumber, PhotoPath, IsActive, IsAvailable)
+                   VALUES (@FullName, @Gender, @Specialization, @PhoneNumber, @Email, @RoomNumber, @PhotoPath, @IsActive, @IsAvailable);
                    SELECT SCOPE_IDENTITY();";
 
             SqlParameter[] parameters = new[]
@@ -280,7 +276,6 @@ namespace HospitalManagementSystem.DataAccess
                 new SqlParameter("@PhoneNumber", doctor.PhoneNumber.Trim()),
                 new SqlParameter("@Email", (object?)doctor.Email?.Trim() ?? DBNull.Value),
                 new SqlParameter("@RoomNumber", (object?)doctor.RoomNumber?.Trim() ?? DBNull.Value),
-                new SqlParameter("@Season", (object?)doctor.Season?.Trim() ?? "Seasons 1-3"),
                 new SqlParameter("@PhotoPath", (object?)doctor.PhotoPath?.Trim() ?? DBNull.Value),
                 new SqlParameter("@IsActive", doctor.IsActive),
                 new SqlParameter("@IsAvailable", doctor.IsAvailable)
@@ -299,7 +294,6 @@ namespace HospitalManagementSystem.DataAccess
                                  PhoneNumber = @PhoneNumber, 
                                  Email = @Email, 
                                  RoomNumber = @RoomNumber, 
-                                 Season = @Season, 
                                  PhotoPath = @PhotoPath,
                                  IsActive = @IsActive,
                                  IsAvailable = @IsAvailable
@@ -314,7 +308,6 @@ namespace HospitalManagementSystem.DataAccess
                 new SqlParameter("@PhoneNumber", doctor.PhoneNumber.Trim()),
                 new SqlParameter("@Email", (object?)doctor.Email?.Trim() ?? DBNull.Value),
                 new SqlParameter("@RoomNumber", (object?)doctor.RoomNumber?.Trim() ?? DBNull.Value),
-                new SqlParameter("@Season", (object?)doctor.Season?.Trim() ?? "Seasons 1-3"),
                 new SqlParameter("@PhotoPath", (object?)doctor.PhotoPath?.Trim() ?? DBNull.Value),
                 new SqlParameter("@IsActive", doctor.IsActive),
                 new SqlParameter("@IsAvailable", doctor.IsAvailable)

@@ -12,7 +12,6 @@ namespace HospitalManagementSystem.Models
         public string? RoomNumber { get; set; }
         public bool IsActive { get; set; } = true;
         public bool IsAvailable { get; set; } = true; // Doctor availability for assignments
-        public string? Season { get; set; } = "Seasons 1-3";
         public string? PhotoPath { get; set; }
 
         // Formatted display for ComboBoxes & Appointment Selection
@@ -20,8 +19,7 @@ namespace HospitalManagementSystem.Models
         {
             get
             {
-                string seasonPart = string.IsNullOrWhiteSpace(Season) ? "" : $" ({Season})";
-                return $"{FullName} - {Specialization} Specialist{seasonPart} [{(IsAvailable ? "Available" : "Assigned/Busy")}]";
+                return $"{FullName} - {Specialization} Specialist [{(IsAvailable ? "Available" : "Assigned/Busy")}]";
             }
         }
     }

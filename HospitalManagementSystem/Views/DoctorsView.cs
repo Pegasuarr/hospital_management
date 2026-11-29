@@ -17,7 +17,7 @@ namespace HospitalManagementSystem.Views
 
         // Doctor Avatar & Profile
         private PictureBox picAvatar = null!;
-        private Label lblSeasonBadge = null!;
+        private Label lblDoctorBadge = null!;
         private Label lblAvailabilityBadge = null!;
 
         // Form fields
@@ -28,7 +28,6 @@ namespace HospitalManagementSystem.Views
         private TextBox txtPhone = null!;
         private TextBox txtEmail = null!;
         private TextBox txtRoomNumber = null!;
-        private ComboBox cmbSeason = null!;
         private TextBox txtPhotoFile = null!;
         private CheckBox chkIsActive = null!;
         private CheckBox chkIsAvailable = null!;
@@ -95,15 +94,15 @@ namespace HospitalManagementSystem.Views
             };
             pnlAvatarBox.Controls.Add(picAvatar);
 
-            lblSeasonBadge = new Label
+            lblDoctorBadge = new Label
             {
                 Text = "Doldam Hospital Staff",
                 Location = new Point(130, 18),
-                Size = new Size(230, 24),
+                Size = new Size(230, 34),
                 Font = UITheme.BodyBold,
                 ForeColor = UITheme.PrimaryBlue
             };
-            pnlAvatarBox.Controls.Add(lblSeasonBadge);
+            pnlAvatarBox.Controls.Add(lblDoctorBadge);
 
             lblAvailabilityBadge = new Label
             {
@@ -172,22 +171,6 @@ namespace HospitalManagementSystem.Views
             pnlFormCard.Controls.Add(cmbSpecialization);
             y += 36;
 
-            // Season
-            var lblSeason = new Label { Text = "Season:", Location = new Point(16, y + 3), AutoSize = true, Font = UITheme.BodyBold };
-            cmbSeason = new ComboBox
-            {
-                Location = new Point(140, y),
-                Width = fieldWidth,
-                Font = UITheme.BodyFont
-            };
-            cmbSeason.Items.AddRange(new object[] {
-                "Seasons 1, 2 & 3", "Season 1 & Season 3", "Season 2 & Season 3", "Season 3", "Season 1 & Season 2", "Season 2"
-            });
-            cmbSeason.SelectedIndex = 0;
-            pnlFormCard.Controls.Add(lblSeason);
-            pnlFormCard.Controls.Add(cmbSeason);
-            y += 36;
-
             // Phone
             AddField(pnlFormCard, "Phone *:", ref y, out txtPhone, fieldWidth);
 
@@ -251,7 +234,7 @@ namespace HospitalManagementSystem.Views
             flowButtons.Controls.Add(btnClear);
 
             // Roster Sync Button
-            var btnSyncRoster = UITheme.CreateSuccessButton("Sync Doctor Roster (All 3 Seasons)", 355, 34, "sync");
+            var btnSyncRoster = UITheme.CreateSuccessButton("Sync Doctor Roster", 355, 34, "sync");
             btnSyncRoster.Click += (s, e) => SyncDoctorRoster();
             flowButtons.Controls.Add(btnSyncRoster);
 
@@ -397,12 +380,6 @@ namespace HospitalManagementSystem.Views
             else
                 cmbSpecialization.Text = sp;
 
-            string season = row.Cells["Season"].Value?.ToString() ?? "Seasons 1-3";
-            if (cmbSeason.Items.Contains(season))
-                cmbSeason.SelectedItem = season;
-            else
-                cmbSeason.Text = season;
-
             string photo = row.Cells["PhotoPath"].Value?.ToString() ?? "";
             txtPhotoFile.Text = photo;
 
@@ -412,7 +389,7 @@ namespace HospitalManagementSystem.Views
             bool isActive = Convert.ToBoolean(row.Cells["IsActive"].Value);
             chkIsActive.Checked = isActive;
 
-            lblSeasonBadge.Text = $"{txtFullName.Text}\n{season}";
+            lblDoctorBadge.Text = $"{txtFullName.Text}\n{sp} Specialist";
             lblAvailabilityBadge.Text = isAvail ? "Status: Available for Assignment" : "Status: Assigned to Inpatient / Busy";
             lblAvailabilityBadge.ForeColor = isAvail ? UITheme.SuccessGreen : UITheme.WarningAmber;
 
@@ -480,7 +457,6 @@ namespace HospitalManagementSystem.Views
                 PhoneNumber = txtPhone.Text.Trim(),
                 Email = txtEmail.Text.Trim(),
                 RoomNumber = txtRoomNumber.Text.Trim(),
-                Season = cmbSeason.Text.Trim(),
                 PhotoPath = txtPhotoFile.Text.Trim(),
                 IsAvailable = chkIsAvailable.Checked,
                 IsActive = chkIsActive.Checked
@@ -519,7 +495,7 @@ namespace HospitalManagementSystem.Views
         private void SyncDoctorRoster()
         {
             var res = MessageBox.Show(
-                "This will clean legacy dummy doctors (such as Dr. Smith) and synchronize all 18 Doldam doctors across Seasons 1, 2, and 3.\n\nProceed?",
+                "This will clean legacy dummy doctors (such as Dr. Smith) and synchronize all 18 Doldam Hospital doctors.\n\nProceed?",
                 "Synchronize Doctor Roster",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
@@ -536,14 +512,13 @@ namespace HospitalManagementSystem.Views
             txtFullName.Clear();
             cmbGender.SelectedIndex = 0;
             cmbSpecialization.SelectedIndex = 0;
-            cmbSeason.SelectedIndex = 0;
             txtPhone.Clear();
             txtEmail.Clear();
             txtRoomNumber.Clear();
             txtPhotoFile.Clear();
             chkIsActive.Checked = true;
             chkIsAvailable.Checked = true;
-            lblSeasonBadge.Text = "Doldam Hospital Staff";
+            lblDoctorBadge.Text = "Doldam Hospital Staff";
             lblAvailabilityBadge.Text = "Status: Available for Assignment";
             lblAvailabilityBadge.ForeColor = UITheme.SuccessGreen;
             if (picAvatar.Image != null)
