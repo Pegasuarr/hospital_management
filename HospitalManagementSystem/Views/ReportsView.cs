@@ -108,13 +108,13 @@ namespace HospitalManagementSystem.Views
             btnGenerate.Click += (s, e) => GenerateReport();
             pnlFilterCard.Controls.Add(btnGenerate);
 
-            var btnExport = UITheme.CreateSuccessButton("📥 Export CSV", 110, 32);
-            btnExport.Location = new Point(800, y - 2);
+            var btnExport = UITheme.CreateSuccessButton("Export CSV", 122, 32, "export");
+            btnExport.Location = new Point(796, y - 2);
             btnExport.Click += (s, e) => ExportReport();
             pnlFilterCard.Controls.Add(btnExport);
 
-            var btnPrint = UITheme.CreateSecondaryButton("🖨️ Print", 90, 32);
-            btnPrint.Location = new Point(920, y - 2);
+            var btnPrint = UITheme.CreateSecondaryButton("Print", 96, 32, "print");
+            btnPrint.Location = new Point(926, y - 2);
             btnPrint.Click += (s, e) => PrintReportSummary();
             pnlFilterCard.Controls.Add(btnPrint);
 

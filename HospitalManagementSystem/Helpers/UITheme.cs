@@ -1,76 +1,103 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace HospitalManagementSystem.Helpers
 {
+    /// <summary>
+    /// Centralized design tokens, typography, and component factories for Doldam Hospital.
+    /// </summary>
     public static class UITheme
     {
-        // Brand & Theme Palette
-        public static readonly Color NavyDark = Color.FromArgb(15, 23, 42);       // #0F172A - Sidebar
-        public static readonly Color NavyMedium = Color.FromArgb(30, 41, 59);     // #1E293B - Sidebar active
-        public static readonly Color NavyHover = Color.FromArgb(51, 65, 85);      // #334155 - Sidebar hover
-        public static readonly Color PrimaryBlue = Color.FromArgb(37, 99, 235);    // #2563EB - Accent / Primary
-        public static readonly Color PrimaryBlueHover = Color.FromArgb(29, 78, 216); // #1D4ED8
-        public static readonly Color LightBlueBg = Color.FromArgb(239, 246, 255); // #EFF6FF
-        public static readonly Color Background = Color.FromArgb(248, 250, 252);  // #F8FAFC - Main content bg
+        // --- Clinical Palette (No purple gradients; clean medical navy, slate, teal & blue) ---
+        public static readonly Color NavyDark = Color.FromArgb(11, 25, 44);        // #0B192C - Deep clinical sidebar
+        public static readonly Color NavyMedium = Color.FromArgb(22, 42, 69);      // #162A45 - Active nav item
+        public static readonly Color NavyHover = Color.FromArgb(32, 56, 88);       // #203858 - Hover nav item
+        public static readonly Color PrimaryBlue = Color.FromArgb(14, 116, 144);   // #0E7490 - Clinical Teal-Blue primary
+        public static readonly Color PrimaryBlueHover = Color.FromArgb(12, 96, 120);
+        public static readonly Color AccentBlue = Color.FromArgb(2, 132, 199);     // #0284C7 - Medical Sky Blue
+        public static readonly Color ClinicalTeal = Color.FromArgb(13, 148, 136);  // #0D9488 - Trauma / Clinical accent
+        public static readonly Color LightBlueBg = Color.FromArgb(240, 249, 255);  // #F0F9FF - Soft tint
+        public static readonly Color Background = Color.FromArgb(244, 247, 250);   // #F4F7FA - Crisp clinical canvas
         public static readonly Color CardBg = Color.White;
-        public static readonly Color BorderColor = Color.FromArgb(226, 232, 240); // #E2E8F0
-        public static readonly Color TextDark = Color.FromArgb(15, 23, 42);
-        public static readonly Color TextMuted = Color.FromArgb(100, 116, 139);
+        public static readonly Color BorderColor = Color.FromArgb(218, 226, 236);  // #DAE2EC
+        public static readonly Color TextDark = Color.FromArgb(15, 23, 42);        // #0F172A
+        public static readonly Color TextMuted = Color.FromArgb(90, 104, 122);     // #5A687A
         public static readonly Color TextWhite = Color.White;
-        
-        // Status Colors
-        public static readonly Color SuccessGreen = Color.FromArgb(16, 185, 129); // #10B981
-        public static readonly Color SuccessBg = Color.FromArgb(236, 253, 245);
-        public static readonly Color WarningAmber = Color.FromArgb(245, 158, 11); // #F59E0B
-        public static readonly Color WarningBg = Color.FromArgb(254, 243, 199);
-        public static readonly Color DangerRed = Color.FromArgb(239, 68, 68);     // #EF4444
-        public static readonly Color DangerBg = Color.FromArgb(254, 242, 242);
-        public static readonly Color PurpleAccent = Color.FromArgb(139, 92, 246); // #8B5CF6
 
-        // Typography
-        public static readonly Font HeaderFont = new Font("Segoe UI", 16F, FontStyle.Bold);
-        public static readonly Font SubheaderFont = new Font("Segoe UI", 12F, FontStyle.Bold);
-        public static readonly Font TitleFont = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-        public static readonly Font BodyFont = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-        public static readonly Font BodyBold = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-        public static readonly Font SmallFont = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        // --- Status Colors ---
+        public static readonly Color SuccessGreen = Color.FromArgb(16, 185, 129);  // #10B981
+        public static readonly Color SuccessBg = Color.FromArgb(236, 253, 245);
+        public static readonly Color WarningAmber = Color.FromArgb(217, 119, 6);   // #D97706
+        public static readonly Color WarningBg = Color.FromArgb(254, 243, 199);
+        public static readonly Color DangerRed = Color.FromArgb(220, 38, 38);      // #DC2626
+        public static readonly Color DangerBg = Color.FromArgb(254, 242, 242);
+
+        // --- Intentional Typography System ---
+        private static readonly HashSet<string> InstalledFonts = new HashSet<string>(
+            FontFamily.Families.Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
+
+        private static string PickFont(params string[] candidates)
+        {
+            foreach (var name in candidates)
+            {
+                if (InstalledFonts.Contains(name))
+                    return name;
+            }
+            return "Segoe UI";
+        }
+
+        private static readonly string DisplayFamily = PickFont("Bahnschrift", "Segoe UI Semibold", "Segoe UI");
+        private static readonly string BodyFamily = PickFont("Segoe UI Variable Text", "Segoe UI");
+        private static readonly string MonoFamily = PickFont("Cascadia Mono", "Consolas", "Courier New");
+
+        public static readonly Font DisplayFont = new Font(DisplayFamily, 18F, FontStyle.Bold);
+        public static readonly Font HeaderFont = new Font(DisplayFamily, 15.5F, FontStyle.Bold);
+        public static readonly Font KpiValueFont = new Font(DisplayFamily, 22F, FontStyle.Bold);
+        public static readonly Font SubheaderFont = new Font(DisplayFamily, 12F, FontStyle.Bold);
+        public static readonly Font TitleFont = new Font(BodyFamily, 10.5F, FontStyle.Bold);
+        public static readonly Font BodyFont = new Font(BodyFamily, 9.5F, FontStyle.Regular);
+        public static readonly Font BodyBold = new Font(BodyFamily, 9.5F, FontStyle.Bold);
+        public static readonly Font SmallFont = new Font(BodyFamily, 8.5F, FontStyle.Regular);
+        public static readonly Font CaptionFont = new Font(BodyFamily, 8F, FontStyle.Bold);
+        public static readonly Font MonoFont = new Font(MonoFamily, 9F, FontStyle.Regular);
 
         /// <summary>
-        /// Applies modern styling to a DataGridView.
+        /// Applies clean clinical styling to a DataGridView.
         /// </summary>
         public static void StyleDataGridView(DataGridView dgv)
         {
-            dgv.BackgroundColor = Color.White;
+            dgv.BackgroundColor = CardBg;
             dgv.BorderStyle = BorderStyle.None;
             dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgv.GridColor = Color.FromArgb(241, 245, 249);
-            
+            dgv.GridColor = Color.FromArgb(238, 242, 246);
+
             dgv.EnableHeadersVisualStyles = false;
-            dgv.ColumnHeadersDefaultCellStyle.BackColor = PrimaryBlue;
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = NavyDark;
             dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
-            dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            dgv.ColumnHeadersDefaultCellStyle.Font = BodyBold;
             dgv.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(10, 8, 10, 8);
+            dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(12, 8, 12, 8);
             dgv.ColumnHeadersHeight = 40;
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
 
-            dgv.DefaultCellStyle.BackColor = Color.White;
+            dgv.DefaultCellStyle.BackColor = CardBg;
             dgv.DefaultCellStyle.ForeColor = TextDark;
-            dgv.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-            dgv.DefaultCellStyle.SelectionForeColor = Color.FromArgb(30, 58, 138);
-            dgv.DefaultCellStyle.Padding = new Padding(10, 5, 10, 5);
+            dgv.DefaultCellStyle.Font = BodyFont;
+            dgv.DefaultCellStyle.SelectionBackColor = LightBlueBg;
+            dgv.DefaultCellStyle.SelectionForeColor = NavyDark;
+            dgv.DefaultCellStyle.Padding = new Padding(12, 6, 12, 6);
 
             dgv.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
             dgv.AlternatingRowsDefaultCellStyle.ForeColor = TextDark;
-            dgv.AlternatingRowsDefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-            dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = Color.FromArgb(30, 58, 138);
+            dgv.AlternatingRowsDefaultCellStyle.SelectionBackColor = LightBlueBg;
+            dgv.AlternatingRowsDefaultCellStyle.SelectionForeColor = NavyDark;
 
             dgv.RowHeadersVisible = false;
-            dgv.RowTemplate.Height = 36;
+            dgv.RowTemplate.Height = 38;
             dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgv.MultiSelect = false;
             dgv.AllowUserToAddRows = false;
@@ -80,96 +107,59 @@ namespace HospitalManagementSystem.Helpers
         }
 
         /// <summary>
-        /// Creates a primary action button (Blue gradient or solid with hover).
+        /// Creates a solid flat button with hover state and optional drawn vector icon.
         /// </summary>
-        public static Button CreatePrimaryButton(string text, int width = 120, int height = 36)
+        private static Button CreateButtonCore(string text, int width, int height, Color backColor, Color hoverColor, Color foreColor, Color? borderColor = null, string? iconType = null)
         {
             var btn = new Button
             {
-                Text = text,
+                Text = string.IsNullOrEmpty(iconType) ? text : $"  {text}",
                 Size = new Size(width, height),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = PrimaryBlue,
-                ForeColor = Color.White,
+                BackColor = backColor,
+                ForeColor = foreColor,
                 Font = BodyBold,
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
-            btn.FlatAppearance.BorderSize = 0;
-            btn.MouseEnter += (s, e) => btn.BackColor = PrimaryBlueHover;
-            btn.MouseLeave += (s, e) => btn.BackColor = PrimaryBlue;
-            return btn;
-        }
 
-        /// <summary>
-        /// Creates a secondary action button (Outline or Soft gray).
-        /// </summary>
-        public static Button CreateSecondaryButton(string text, int width = 100, int height = 36)
-        {
-            var btn = new Button
+            if (!string.IsNullOrEmpty(iconType))
             {
-                Text = text,
-                Size = new Size(width, height),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Color.White,
-                ForeColor = TextDark,
-                Font = BodyBold,
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false
-            };
-            btn.FlatAppearance.BorderColor = BorderColor;
-            btn.FlatAppearance.BorderSize = 1;
-            btn.MouseEnter += (s, e) => btn.BackColor = Color.FromArgb(241, 245, 249);
-            btn.MouseLeave += (s, e) => btn.BackColor = Color.White;
-            return btn;
-        }
+                btn.Image = IconHelper.CreateNavIcon(iconType, foreColor, 16);
+                btn.ImageAlign = ContentAlignment.MiddleLeft;
+                btn.TextImageRelation = TextImageRelation.ImageBeforeText;
+                btn.Padding = new Padding(8, 0, 8, 0);
+            }
 
-        /// <summary>
-        /// Creates a danger button (Red for Delete / Cancel).
-        /// </summary>
-        public static Button CreateDangerButton(string text, int width = 100, int height = 36)
-        {
-            var btn = new Button
+            if (borderColor.HasValue)
             {
-                Text = text,
-                Size = new Size(width, height),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = DangerRed,
-                ForeColor = Color.White,
-                Font = BodyBold,
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false
-            };
-            btn.FlatAppearance.BorderSize = 0;
-            btn.MouseEnter += (s, e) => btn.BackColor = Color.FromArgb(220, 38, 38);
-            btn.MouseLeave += (s, e) => btn.BackColor = DangerRed;
-            return btn;
-        }
-
-        /// <summary>
-        /// Creates a success button (Green for Completed / Approved).
-        /// </summary>
-        public static Button CreateSuccessButton(string text, int width = 100, int height = 36)
-        {
-            var btn = new Button
+                btn.FlatAppearance.BorderColor = borderColor.Value;
+                btn.FlatAppearance.BorderSize = 1;
+            }
+            else
             {
-                Text = text,
-                Size = new Size(width, height),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = SuccessGreen,
-                ForeColor = Color.White,
-                Font = BodyBold,
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false
-            };
-            btn.FlatAppearance.BorderSize = 0;
-            btn.MouseEnter += (s, e) => btn.BackColor = Color.FromArgb(5, 150, 105);
-            btn.MouseLeave += (s, e) => btn.BackColor = SuccessGreen;
+                btn.FlatAppearance.BorderSize = 0;
+            }
+
+            btn.MouseEnter += (s, e) => btn.BackColor = hoverColor;
+            btn.MouseLeave += (s, e) => btn.BackColor = backColor;
             return btn;
         }
 
+        public static Button CreatePrimaryButton(string text, int width = 120, int height = 36, string? iconType = null)
+            => CreateButtonCore(text, width, height, PrimaryBlue, PrimaryBlueHover, Color.White, null, iconType);
+
+        public static Button CreateSecondaryButton(string text, int width = 100, int height = 36, string? iconType = null)
+            => CreateButtonCore(text, width, height, CardBg, Color.FromArgb(241, 245, 249), TextDark, BorderColor, iconType);
+
+        public static Button CreateDangerButton(string text, int width = 100, int height = 36, string? iconType = null)
+            => CreateButtonCore(text, width, height, DangerRed, Color.FromArgb(185, 28, 28), Color.White, null, iconType);
+
+        public static Button CreateSuccessButton(string text, int width = 100, int height = 36, string? iconType = null)
+            => CreateButtonCore(text, width, height, ClinicalTeal, Color.FromArgb(15, 118, 110), Color.White, null, iconType);
+
         /// <summary>
-        /// Creates a white card panel with a subtle border.
+        /// Creates a flat white card panel with a crisp 1px border.
         /// </summary>
         public static Panel CreateCardPanel()
         {
@@ -182,11 +172,56 @@ namespace HospitalManagementSystem.Helpers
             {
                 using (var pen = new Pen(BorderColor, 1))
                 {
-                    var rect = new Rectangle(0, 0, panel.Width - 1, panel.Height - 1);
-                    e.Graphics.DrawRectangle(pen, rect);
+                    e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1);
                 }
             };
             return panel;
+        }
+
+        /// <summary>
+        /// Creates a standardized module header bar with title, subtitle, and right-aligned action container.
+        /// </summary>
+        public static Panel CreateModuleHeader(string title, string subtitle, out FlowLayoutPanel actionsContainer)
+        {
+            var header = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 64,
+                BackColor = Background,
+                Padding = new Padding(0, 0, 0, 8)
+            };
+
+            var lblTitle = new Label
+            {
+                Text = title,
+                Font = HeaderFont,
+                ForeColor = TextDark,
+                Location = new Point(0, 2),
+                AutoSize = true
+            };
+            header.Controls.Add(lblTitle);
+
+            var lblSub = new Label
+            {
+                Text = subtitle,
+                Font = SmallFont,
+                ForeColor = TextMuted,
+                Location = new Point(2, 32),
+                AutoSize = true
+            };
+            header.Controls.Add(lblSub);
+
+            actionsContainer = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+            header.Controls.Add(actionsContainer);
+
+            return header;
         }
 
         /// <summary>
@@ -217,4 +252,3 @@ namespace HospitalManagementSystem.Helpers
         }
     }
 }
-

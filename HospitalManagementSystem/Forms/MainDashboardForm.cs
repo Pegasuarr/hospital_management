@@ -88,7 +88,7 @@ namespace HospitalManagementSystem.Forms
             var lblBrand = new Label
             {
                 Text = "Doldam Hospital",
-                Font = new Font("Segoe UI", 13.5F, FontStyle.Bold),
+                Font = UITheme.SubheaderFont,
                 ForeColor = Color.White,
                 Location = new Point(64, 18),
                 AutoSize = true
@@ -97,10 +97,10 @@ namespace HospitalManagementSystem.Forms
 
             var lblBrandSub = new Label
             {
-                Text = "Regional Trauma Center",
-                Font = new Font("Segoe UI", 8F),
+                Text = "Trauma & Surgical Center",
+                Font = UITheme.SmallFont,
                 ForeColor = Color.FromArgb(148, 163, 184),
-                Location = new Point(66, 43),
+                Location = new Point(66, 44),
                 AutoSize = true
             };
             pnlBrand.Controls.Add(lblBrandSub);
@@ -119,7 +119,7 @@ namespace HospitalManagementSystem.Forms
             var lblAvatar = new Label
             {
                 Text = GetUserInitials(),
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Font = UITheme.SubheaderFont,
                 ForeColor = Color.White,
                 BackColor = UITheme.PrimaryBlue,
                 Size = new Size(42, 42),
@@ -142,10 +142,10 @@ namespace HospitalManagementSystem.Forms
             var lblUserRole = new Label
             {
                 Text = (AuthService.CurrentUser?.Role ?? "Admin").ToUpper(),
-                Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(96, 165, 250),
-                BackColor = Color.FromArgb(30, 58, 138),
-                Padding = new Padding(4, 2, 4, 2),
+                Font = UITheme.CaptionFont,
+                ForeColor = Color.FromArgb(125, 211, 252),
+                BackColor = UITheme.NavyMedium,
+                Padding = new Padding(6, 2, 6, 2),
                 Location = new Point(68, 40),
                 AutoSize = true
             };
@@ -161,9 +161,9 @@ namespace HospitalManagementSystem.Forms
             };
 
             int navY = 10;
-            btnNavDashboard = CreateNavButton("Dashboard", "dashboard", ref navY, pnlMenu, (s, e) => ShowView("dashboard", btnNavDashboard));
-            btnNavPatients = CreateNavButton("Hospital Ops (1-6)", "patients", ref navY, pnlMenu, (s, e) => ShowView("patients", btnNavPatients));
-            btnNavDoctors = CreateNavButton("Doctors", "doctors", ref navY, pnlMenu, (s, e) => ShowView("doctors", btnNavDoctors));
+            btnNavDashboard = CreateNavButton("Command Center", "dashboard", ref navY, pnlMenu, (s, e) => ShowView("dashboard", btnNavDashboard));
+            btnNavPatients = CreateNavButton("Patient & Ward Ops", "patients", ref navY, pnlMenu, (s, e) => ShowView("patients", btnNavPatients));
+            btnNavDoctors = CreateNavButton("Medical Staff", "doctors", ref navY, pnlMenu, (s, e) => ShowView("doctors", btnNavDoctors));
             btnNavAppointments = CreateNavButton("Appointments", "appointments", ref navY, pnlMenu, (s, e) => ShowView("appointments", btnNavAppointments));
             btnNavRecords = CreateNavButton("Medical Records", "records", ref navY, pnlMenu, (s, e) => ShowView("records", btnNavRecords));
 
@@ -249,12 +249,12 @@ namespace HospitalManagementSystem.Forms
 
             lblDbStatusBadge = new Label
             {
-                Text = "● SQL Server Connected",
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
-                ForeColor = UITheme.SuccessGreen,
+                Text = DatabaseHelper.IsPostgreSql ? "PostgreSQL Connected" : "SQL Server Connected",
+                Font = UITheme.CaptionFont,
+                ForeColor = UITheme.ClinicalTeal,
                 BackColor = UITheme.SuccessBg,
-                Padding = new Padding(8, 4, 8, 4),
-                Location = new Point(0, 6),
+                Padding = new Padding(10, 5, 10, 5),
+                Location = new Point(0, 5),
                 AutoSize = true,
                 Cursor = Cursors.Hand
             };
@@ -262,17 +262,20 @@ namespace HospitalManagementSystem.Forms
             {
                 using (var dlg = new ConnectionSettingsDialog())
                 {
-                    dlg.ShowDialog(this);
+                    if (dlg.ShowDialog(this) == DialogResult.OK)
+                    {
+                        lblDbStatusBadge.Text = DatabaseHelper.IsPostgreSql ? "PostgreSQL Connected" : "SQL Server Connected";
+                    }
                 }
             };
             pnlTopRight.Controls.Add(lblDbStatusBadge);
 
             lblClock = new Label
             {
-                Text = DateTime.Now.ToString("dddd, MMM dd, yyyy | hh:mm:ss tt"),
-                Font = UITheme.BodyFont,
+                Text = DateTime.Now.ToString("ddd, MMM dd, yyyy  HH:mm:ss"),
+                Font = UITheme.MonoFont,
                 ForeColor = UITheme.TextMuted,
-                Location = new Point(135, 10),
+                Location = new Point(165, 9),
                 AutoSize = true
             };
             pnlTopRight.Controls.Add(lblClock);
@@ -284,7 +287,7 @@ namespace HospitalManagementSystem.Forms
             clockTimer = new System.Windows.Forms.Timer { Interval = 1000 };
             clockTimer.Tick += (s, e) =>
             {
-                lblClock.Text = DateTime.Now.ToString("dddd, MMM dd, yyyy | hh:mm:ss tt");
+                lblClock.Text = DateTime.Now.ToString("ddd, MMM dd, yyyy  HH:mm:ss");
             };
             clockTimer.Start();
 
@@ -328,6 +331,7 @@ namespace HospitalManagementSystem.Forms
             var btn = new Button
             {
                 Text = "  " + text,
+                Tag = iconType,
                 Image = IconHelper.CreateNavIcon(iconType, Color.FromArgb(148, 163, 184), 18),
                 ImageAlign = ContentAlignment.MiddleLeft,
                 TextAlign = ContentAlignment.MiddleLeft,
@@ -338,9 +342,20 @@ namespace HospitalManagementSystem.Forms
                 BackColor = Color.Transparent,
                 ForeColor = Color.FromArgb(203, 213, 225),
                 Font = UITheme.BodyFont,
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                Padding = new Padding(10, 0, 0, 0)
             };
             btn.FlatAppearance.BorderSize = 0;
+            btn.Paint += (s, e) =>
+            {
+                if (btn == _currentActiveButton)
+                {
+                    using (var accentBrush = new SolidBrush(UITheme.ClinicalTeal))
+                    {
+                        e.Graphics.FillRectangle(accentBrush, 0, 6, 4, btn.Height - 12);
+                    }
+                }
+            };
             btn.MouseEnter += (s, e) =>
             {
                 if (btn != _currentActiveButton)
@@ -363,11 +378,23 @@ namespace HospitalManagementSystem.Forms
             {
                 _currentActiveButton.BackColor = Color.Transparent;
                 _currentActiveButton.ForeColor = Color.FromArgb(203, 213, 225);
+                _currentActiveButton.Font = UITheme.BodyFont;
+                if (_currentActiveButton.Tag is string oldIcon)
+                {
+                    _currentActiveButton.Image = IconHelper.CreateNavIcon(oldIcon, Color.FromArgb(148, 163, 184), 18);
+                }
+                _currentActiveButton.Invalidate();
             }
 
             _currentActiveButton = btn;
-            _currentActiveButton.BackColor = UITheme.PrimaryBlue;
+            _currentActiveButton.BackColor = UITheme.NavyMedium;
             _currentActiveButton.ForeColor = Color.White;
+            _currentActiveButton.Font = UITheme.BodyBold;
+            if (_currentActiveButton.Tag is string newIcon)
+            {
+                _currentActiveButton.Image = IconHelper.CreateNavIcon(newIcon, Color.White, 18);
+            }
+            _currentActiveButton.Invalidate();
         }
 
         public void ShowView(string viewName, Button? sourceBtn)
@@ -382,49 +409,49 @@ namespace HospitalManagementSystem.Forms
             switch (viewName.ToLowerInvariant())
             {
                 case "dashboard":
-                    lblModuleTitle.Text = "Dashboard Overview";
+                    lblModuleTitle.Text = "Doldam Clinical Command";
                     pnlContent.Controls.Add(_dashboardView);
                     _dashboardView.LoadDashboardData();
                     break;
 
                 case "patients":
-                    lblModuleTitle.Text = "Hospital Management Operations (Cases 1 - 6)";
+                    lblModuleTitle.Text = "Triage, Ward & Patient Operations";
                     pnlContent.Controls.Add(_patientsView);
                     _patientsView.LoadPatients();
                     break;
 
                 case "doctors":
-                    lblModuleTitle.Text = "Doctor Directory & Scheduling";
+                    lblModuleTitle.Text = "Medical Staff & Trauma Roster";
                     pnlContent.Controls.Add(_doctorsView);
                     _doctorsView.LoadDoctors();
                     break;
 
                 case "appointments":
-                    lblModuleTitle.Text = "Appointment Booking & Calendar";
+                    lblModuleTitle.Text = "Outpatient & OR Scheduling";
                     pnlContent.Controls.Add(_appointmentsView);
                     _appointmentsView.LoadData();
                     break;
 
                 case "records":
-                    lblModuleTitle.Text = "Medical Records & Prescriptions";
+                    lblModuleTitle.Text = "Electronic Health Records & Rx";
                     pnlContent.Controls.Add(_recordsView);
                     _recordsView.LoadData();
                     break;
 
                 case "users":
-                    lblModuleTitle.Text = "System User Management & Access Control";
+                    lblModuleTitle.Text = "Staff Access & Role Control";
                     pnlContent.Controls.Add(_usersView);
                     _usersView.LoadUsers();
                     break;
 
                 case "reports":
-                    lblModuleTitle.Text = "Reports & Hospital Analytics";
+                    lblModuleTitle.Text = "Clinical Census & Revenue Reports";
                     pnlContent.Controls.Add(_reportsView);
                     _reportsView.GenerateReport();
                     break;
 
                 case "settings":
-                    lblModuleTitle.Text = "System Configuration & Database Settings";
+                    lblModuleTitle.Text = "Workstation & Database Settings";
                     pnlContent.Controls.Add(_settingsView);
                     _settingsView.LoadSettings();
                     break;

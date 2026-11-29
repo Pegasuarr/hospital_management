@@ -249,7 +249,7 @@ namespace HospitalManagementSystem.Views
             flowButtons.Controls.Add(btnClear);
 
             // Roster Sync Button
-            var btnSyncRoster = UITheme.CreateSuccessButton("🔄 Sync Doctor Roster (All 3 Seasons)", 355, 34);
+            var btnSyncRoster = UITheme.CreateSuccessButton("Sync Doctor Roster (All 3 Seasons)", 355, 34, "sync");
             btnSyncRoster.Click += (s, e) => SyncDoctorRoster();
             flowButtons.Controls.Add(btnSyncRoster);
 

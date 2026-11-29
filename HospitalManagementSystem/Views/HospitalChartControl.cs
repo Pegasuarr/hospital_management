@@ -41,10 +41,9 @@ namespace HospitalManagementSystem.Views
             }
 
             // Title
-            using (var titleFont = new Font("Segoe UI", 11, FontStyle.Bold))
             using (var titleBrush = new SolidBrush(UITheme.TextDark))
             {
-                g.DrawString(ChartTitle, titleFont, titleBrush, 16, 14);
+                g.DrawString(ChartTitle, UITheme.TitleFont, titleBrush, 16, 14);
             }
 
             if (_data.Count == 0)
@@ -102,18 +101,14 @@ namespace HospitalManagementSystem.Views
                 int barHeight = (int)((float)dp.Value / maxVal * plotHeight);
                 int y = topPadding + plotHeight - barHeight;
 
-                // Bar Gradient
+                // Flat clinical bar (no gradient)
                 var barRect = new Rectangle(x, y, barWidth, barHeight);
                 if (barHeight > 4)
                 {
-                    using (var brush = new LinearGradientBrush(
-                        new Point(x, y), new Point(x, y + barHeight),
-                        Color.FromArgb(59, 130, 246), Color.FromArgb(37, 99, 235)))
+                    using (var brush = new SolidBrush(UITheme.PrimaryBlue))
+                    using (var path = UITheme.GetRoundedRectangle(barRect, 4))
                     {
-                        using (var path = UITheme.GetRoundedRectangle(barRect, 4))
-                        {
-                            g.FillPath(brush, path);
-                        }
+                        g.FillPath(brush, path);
                     }
                 }
                 else

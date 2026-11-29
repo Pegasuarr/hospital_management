@@ -265,14 +265,10 @@ namespace HospitalManagementSystem.Views
             lblCancerSpecStatus = CreateSpecBadge("Cancer", 270, pnlDoctorBar);
             lblGeneralSpecStatus = CreateSpecBadge("General", 370, pnlDoctorBar);
 
-            var btnReloadRoster = new LinkLabel
-            {
-                Text = "🔄 Sync Doctors",
-                Location = new Point(480, 8),
-                AutoSize = true,
-                Font = UITheme.SmallFont
-            };
-            btnReloadRoster.LinkClicked += (s, e) =>
+            var btnReloadRoster = UITheme.CreateSecondaryButton("Sync Doctors", 130, 26, "sync");
+            btnReloadRoster.Location = new Point(476, 4);
+            btnReloadRoster.Font = UITheme.SmallFont;
+            btnReloadRoster.Click += (s, e) =>
             {
                 DoctorDataAccess.CleanDummyDoctorsAndSyncRoster();
                 RefreshMonitors();

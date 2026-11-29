@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using HospitalManagementSystem.Data;
 using HospitalManagementSystem.DataAccess;
@@ -24,29 +25,32 @@ namespace HospitalManagementSystem.Forms
 
         private void InitializeComponent()
         {
-            Text = "Doldam Hospital";
-            Size = new Size(920, 580);
+            Text = "Doldam Hospital — Clinical Workstation";
+            Size = new Size(940, 580);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
-            BackColor = Color.White;
+            BackColor = UITheme.CardBg;
             Font = UITheme.BodyFont;
 
-            // Main split container: Left (Branding & Building Graphic), Right (Form)
+            // Main split container: Left (Full-bleed Doldam Photo), Right (Clinical Sign-In)
             var splitLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
-                RowCount = 1
+                RowCount = 1,
+                Margin = new Padding(0),
+                Padding = new Padding(0)
             };
-            splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44f));
-            splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 56f));
+            splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46f));
+            splitLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54f));
 
-            // --- Left Panel: Hospital Branding & Illustration ---
+            // --- Left Panel: Full-Bleed Real Photography ---
             var pnlLeft = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = UITheme.NavyDark
+                BackColor = UITheme.NavyDark,
+                Margin = new Padding(0)
             };
 
             var buildingPhoto = LoadBuildingImage();
@@ -59,165 +63,185 @@ namespace HospitalManagementSystem.Forms
 
                 if (buildingPhoto != null)
                 {
-                    int imgX = 20;
-                    int imgY = 100;
-                    int imgW = pnlLeft.Width - 40;
-                    int imgH = pnlLeft.Height - imgY - 42;
+                    int imgW = pnlLeft.Width;
+                    int imgH = pnlLeft.Height;
+                    var targetRect = new Rectangle(0, 0, imgW, imgH);
 
-                    if (imgW > 50 && imgH > 50)
+                    float targetAspect = (float)imgW / imgH;
+                    float srcAspect = (float)buildingPhoto.Width / buildingPhoto.Height;
+                    Rectangle srcRect;
+                    if (srcAspect > targetAspect)
                     {
-                        var targetRect = new Rectangle(imgX, imgY, imgW, imgH);
+                        int cropW = (int)(buildingPhoto.Height * targetAspect);
+                        int cropX = (buildingPhoto.Width - cropW) / 2;
+                        srcRect = new Rectangle(cropX, 0, cropW, buildingPhoto.Height);
+                    }
+                    else
+                    {
+                        int cropH = (int)(buildingPhoto.Width / targetAspect);
+                        int cropY = (buildingPhoto.Height - cropH) / 2;
+                        srcRect = new Rectangle(0, cropY, buildingPhoto.Width, cropH);
+                    }
 
-                        // Center-crop source aspect ratio
-                        float targetAspect = (float)imgW / imgH;
-                        float srcAspect = (float)buildingPhoto.Width / buildingPhoto.Height;
-                        Rectangle srcRect;
-                        if (srcAspect > targetAspect)
-                        {
-                            int cropW = (int)(buildingPhoto.Height * targetAspect);
-                            int cropX = (buildingPhoto.Width - cropW) / 2;
-                            srcRect = new Rectangle(cropX, 0, cropW, buildingPhoto.Height);
-                        }
-                        else
-                        {
-                            int cropH = (int)(buildingPhoto.Width / targetAspect);
-                            int cropY = (buildingPhoto.Height - cropH) / 2;
-                            srcRect = new Rectangle(0, cropY, buildingPhoto.Width, cropH);
-                        }
+                    e.Graphics.DrawImage(buildingPhoto, targetRect, srcRect, GraphicsUnit.Pixel);
 
-                        e.Graphics.DrawImage(buildingPhoto, targetRect, srcRect, GraphicsUnit.Pixel);
-
-                        // Clean photo border
-                        using (var borderPen = new Pen(Color.FromArgb(80, 255, 255, 255), 1.5f))
-                        {
-                            e.Graphics.DrawRectangle(borderPen, targetRect);
-                        }
+                    // Top & bottom solid translucent scrims (no purple gradient)
+                    using (var topScrim = new SolidBrush(Color.FromArgb(195, 11, 25, 44)))
+                    {
+                        e.Graphics.FillRectangle(topScrim, 0, 0, imgW, 96);
+                    }
+                    using (var bottomScrim = new SolidBrush(Color.FromArgb(215, 11, 25, 44)))
+                    {
+                        e.Graphics.FillRectangle(bottomScrim, 0, imgH - 56, imgW, 56);
                     }
                 }
                 else
                 {
-                    using (var buildingBmp = IconHelper.CreateHospitalBuildingGraphic(pnlLeft.Width, pnlLeft.Height - 160))
+                    using (var buildingBmp = IconHelper.CreateHospitalBuildingGraphic(pnlLeft.Width, pnlLeft.Height))
                     {
-                        e.Graphics.DrawImage(buildingBmp, 0, 160);
+                        e.Graphics.DrawImage(buildingBmp, 0, 0);
                     }
                 }
             };
 
             var pbLogo = new PictureBox
             {
-                Image = IconHelper.CreateHospitalLogo(56),
+                Image = IconHelper.CreateHospitalLogo(44),
                 SizeMode = PictureBoxSizeMode.CenterImage,
-                Size = new Size(60, 60),
-                Location = new Point(28, 24),
-                BackColor = Color.Transparent
+                Size = new Size(48, 48),
+                Location = new Point(24, 22),
+                BackColor = Color.FromArgb(195, 11, 25, 44)
             };
             pnlLeft.Controls.Add(pbLogo);
 
             var lblBrandTitle = new Label
             {
                 Text = "Doldam Hospital",
-                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                Font = UITheme.DisplayFont,
                 ForeColor = Color.White,
-                Location = new Point(96, 22),
+                Location = new Point(82, 20),
                 AutoSize = true,
-                BackColor = Color.Transparent
+                BackColor = Color.FromArgb(195, 11, 25, 44)
             };
             pnlLeft.Controls.Add(lblBrandTitle);
 
             var lblBrandSub = new Label
             {
-                Text = "Regional Trauma Center",
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(148, 163, 184),
-                Location = new Point(98, 54),
+                Text = "Regional Trauma & Surgical Center",
+                Font = UITheme.SmallFont,
+                ForeColor = Color.FromArgb(203, 213, 225),
+                Location = new Point(84, 52),
                 AutoSize = true,
-                BackColor = Color.Transparent
+                BackColor = Color.FromArgb(195, 11, 25, 44)
             };
             pnlLeft.Controls.Add(lblBrandSub);
 
+            var pbLocIcon = new PictureBox
+            {
+                Image = IconHelper.CreateNavIcon("location", Color.FromArgb(56, 189, 248), 16),
+                SizeMode = PictureBoxSizeMode.CenterImage,
+                Size = new Size(20, 20),
+                Location = new Point(22, 505),
+                BackColor = Color.FromArgb(215, 11, 25, 44)
+            };
+            pnlLeft.Controls.Add(pbLocIcon);
+
             var lblLocation = new Label
             {
-                Text = "📍 Doldam Hospital | Sanjeong-ho, Pocheon-si",
-                Font = new Font("Segoe UI", 8F, FontStyle.Regular),
-                ForeColor = Color.FromArgb(148, 163, 184),
-                Location = new Point(22, 542),
+                Text = "Sanjeong-ho, Pocheon-si  |  Gangwon Trauma Network",
+                Font = UITheme.SmallFont,
+                ForeColor = Color.FromArgb(226, 232, 240),
+                Location = new Point(46, 507),
                 AutoSize = true,
-                BackColor = Color.Transparent
+                BackColor = Color.FromArgb(215, 11, 25, 44)
             };
             pnlLeft.Controls.Add(lblLocation);
 
             splitLayout.Controls.Add(pnlLeft, 0, 0);
 
-            // --- Right Panel: Login Credentials Form ---
+            // --- Right Panel: Clinical Sign-In Form ---
             var pnlRight = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
-                Padding = new Padding(45, 30, 45, 25),
-                AutoScroll = true
+                BackColor = UITheme.CardBg,
+                Padding = new Padding(48, 36, 48, 28),
+                AutoScroll = true,
+                Margin = new Padding(0)
             };
+
+            var lblKicker = new Label
+            {
+                Text = "CLINICAL WORKSTATION ACCESS",
+                Font = UITheme.CaptionFont,
+                ForeColor = UITheme.PrimaryBlue,
+                Location = new Point(48, 38),
+                AutoSize = true
+            };
+            pnlRight.Controls.Add(lblKicker);
 
             var lblLoginHeader = new Label
             {
-                Text = "Account Login",
-                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                Text = "Sign in to Doldam Operations",
+                Font = UITheme.DisplayFont,
                 ForeColor = UITheme.TextDark,
-                Location = new Point(45, 25),
+                Location = new Point(46, 58),
                 AutoSize = true
             };
             pnlRight.Controls.Add(lblLoginHeader);
 
             var lblLoginSub = new Label
             {
-                Text = "Please select your hospital role and enter password to sign in.",
+                Text = "Authenticate with your staff role to manage triage, OR schedules, and patient charts.",
                 Font = UITheme.BodyFont,
                 ForeColor = UITheme.TextMuted,
-                Location = new Point(47, 60),
+                Location = new Point(48, 94),
+                MaximumSize = new Size(380, 0),
                 AutoSize = true
             };
             pnlRight.Controls.Add(lblLoginSub);
 
-            int y = 110;
-            int inputWidth = 360;
+            int y = 152;
+            int inputWidth = 370;
 
             // 1. Role Selection
-            var lblRole = new Label { Text = "Select Role:", Location = new Point(47, y), AutoSize = true, Font = UITheme.BodyBold };
+            var lblRole = new Label { Text = "Staff Role", Location = new Point(48, y), AutoSize = true, Font = UITheme.BodyBold, ForeColor = UITheme.TextDark };
             pnlRight.Controls.Add(lblRole);
             y += 24;
 
             cmbRole = new ComboBox
             {
-                Location = new Point(47, y),
+                Location = new Point(48, y),
                 Width = inputWidth,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = new Font("Segoe UI", 10.5F),
+                Font = new Font(UITheme.BodyFont.FontFamily, 10.5F),
                 Height = 36
             };
             cmbRole.Items.AddRange(new object[] { "Admin", "Doctor", "Nurse", "Receptionist", "Manager" });
-            cmbRole.SelectedIndex = 0; // Default Admin
+            cmbRole.SelectedIndex = 0;
             pnlRight.Controls.Add(cmbRole);
-            y += 48;
+            y += 50;
 
             // 2. Password Field
-            var lblPass = new Label { Text = "Password:", Location = new Point(47, y), AutoSize = true, Font = UITheme.BodyBold };
+            var lblPass = new Label { Text = "Workstation Password", Location = new Point(48, y), AutoSize = true, Font = UITheme.BodyBold, ForeColor = UITheme.TextDark };
             pnlRight.Controls.Add(lblPass);
             y += 24;
 
             txtPassword = new TextBox
             {
-                Location = new Point(47, y),
+                Location = new Point(48, y),
                 Width = inputWidth,
                 PasswordChar = '•',
-                Font = new Font("Segoe UI", 10.5F),
-                PlaceholderText = "Enter password"
+                Font = new Font(UITheme.BodyFont.FontFamily, 10.5F),
+                PlaceholderText = "Enter staff password",
+                BorderStyle = BorderStyle.FixedSingle
             };
             pnlRight.Controls.Add(txtPassword);
-            y += 36;
+            y += 34;
 
             chkShowPassword = new CheckBox
             {
-                Text = "Show Password",
-                Location = new Point(47, y),
+                Text = "Show password",
+                Location = new Point(48, y),
                 AutoSize = true,
                 Font = UITheme.SmallFont,
                 ForeColor = UITheme.TextMuted
@@ -231,25 +255,37 @@ namespace HospitalManagementSystem.Forms
             {
                 Text = "",
                 ForeColor = UITheme.DangerRed,
-                Location = new Point(47, y),
+                Location = new Point(48, y),
                 Width = inputWidth,
-                Height = 45,
+                Height = 42,
                 Font = UITheme.SmallFont
             };
             pnlRight.Controls.Add(lblError);
-            y += 50;
+            y += 46;
 
             // Buttons: Login and Cancel
-            btnLogin = UITheme.CreatePrimaryButton("Sign In", 175, 42);
-            btnLogin.Location = new Point(47, y);
-            btnLogin.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnLogin = UITheme.CreatePrimaryButton("Sign In", 180, 42);
+            btnLogin.Location = new Point(48, y);
             btnLogin.Click += BtnLogin_Click;
             pnlRight.Controls.Add(btnLogin);
 
-            btnCancel = UITheme.CreateSecondaryButton("Cancel", 175, 42);
-            btnCancel.Location = new Point(232, y);
+            btnCancel = UITheme.CreateSecondaryButton("Exit", 180, 42);
+            btnCancel.Location = new Point(238, y);
             btnCancel.Click += (s, e) => Application.Exit();
             pnlRight.Controls.Add(btnCancel);
+
+            // Database connection settings link at bottom
+            var lnkDbSettings = new LinkLabel
+            {
+                Text = "Database Connection Settings",
+                Font = UITheme.SmallFont,
+                LinkColor = UITheme.PrimaryBlue,
+                ActiveLinkColor = UITheme.PrimaryBlueHover,
+                Location = new Point(48, y + 60),
+                AutoSize = true
+            };
+            lnkDbSettings.LinkClicked += (s, e) => OpenDatabaseSettings();
+            pnlRight.Controls.Add(lnkDbSettings);
 
             splitLayout.Controls.Add(pnlRight, 1, 0);
 
@@ -257,7 +293,6 @@ namespace HospitalManagementSystem.Forms
             AcceptButton = btnLogin;
             CancelButton = btnCancel;
 
-            // Focus on password box on startup
             Shown += (s, e) =>
             {
                 txtPassword.Clear();

@@ -265,7 +265,7 @@ namespace HospitalManagementSystem.Views
             btnCancel.Click += (s, e) => ChangeStatus("Cancelled");
             flowButtons.Controls.Add(btnCancel);
 
-            var btnSyncRoster = UITheme.CreateSuccessButton("🔄 Sync Doctor Roster", 355, 34);
+            var btnSyncRoster = UITheme.CreateSuccessButton("Sync Doctor Roster", 355, 34, "sync");
             btnSyncRoster.Click += (s, e) =>
             {
                 DoctorDataAccess.CleanDummyDoctorsAndSyncRoster();

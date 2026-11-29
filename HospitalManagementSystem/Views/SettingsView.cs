@@ -243,7 +243,7 @@ namespace HospitalManagementSystem.Views
             };
             pnlAboutCard.Controls.Add(lblAboutText);
 
-            var btnSyncDoctors = UITheme.CreateSuccessButton("🔄 Sync Doctor Roster (18 Doctors across 3 Seasons)", 420, 36);
+            var btnSyncDoctors = UITheme.CreateSuccessButton("Sync Doctor Roster (18 Doctors across 3 Seasons)", 420, 36, "sync");
             btnSyncDoctors.Location = new Point(16, 205);
             btnSyncDoctors.Click += (s, e) =>
             {

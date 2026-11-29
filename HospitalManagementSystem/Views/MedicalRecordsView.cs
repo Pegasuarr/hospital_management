@@ -206,7 +206,7 @@ namespace HospitalManagementSystem.Views
             btnUpdate.Click += (s, e) => SaveRecord(isNew: false);
             flowButtons.Controls.Add(btnUpdate);
 
-            var btnPrint = UITheme.CreateSuccessButton("🖨️ Print Prescription", 175, 36);
+            var btnPrint = UITheme.CreateSuccessButton("Print Prescription", 175, 36, "print");
             btnPrint.Click += (s, e) => PrintMedicalRecord();
             flowButtons.Controls.Add(btnPrint);
 

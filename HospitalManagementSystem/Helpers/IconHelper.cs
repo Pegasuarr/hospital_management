@@ -14,9 +14,8 @@ namespace HospitalManagementSystem.Helpers
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-                // Shield background
-                using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(size, size),
-                    Color.FromArgb(37, 99, 235), Color.FromArgb(29, 78, 216)))
+                // Flat clinical teal-blue shield background (no gradient)
+                using (var brush = new SolidBrush(UITheme.PrimaryBlue))
                 {
                     var rect = new Rectangle(2, 2, size - 4, size - 4);
                     using (var path = UITheme.GetRoundedRectangle(rect, size / 4))
@@ -28,14 +27,12 @@ namespace HospitalManagementSystem.Helpers
                 // White Medical Cross
                 using (var brush = new SolidBrush(Color.White))
                 {
-                    int w = size / 5;
-                    int h = (int)(size * 0.6);
+                    int w = Math.Max(4, size / 5);
+                    int h = (int)(size * 0.58);
                     int offsetH = (size - h) / 2;
                     int offsetW = (size - w) / 2;
 
-                    // Vertical bar
                     g.FillRectangle(brush, offsetW, offsetH, w, h);
-                    // Horizontal bar
                     g.FillRectangle(brush, offsetH, offsetW, h, w);
                 }
             }
@@ -48,22 +45,14 @@ namespace HospitalManagementSystem.Helpers
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.Clear(Color.Transparent);
-
-                // Deep modern background gradient
-                using (var brush = new LinearGradientBrush(new Point(0, 0), new Point(0, height),
-                    Color.FromArgb(15, 23, 42), Color.FromArgb(30, 58, 138)))
-                {
-                    g.FillRectangle(brush, 0, 0, width, height);
-                }
+                g.Clear(UITheme.NavyDark);
 
                 // Ground plane
-                using (var groundBrush = new SolidBrush(Color.FromArgb(15, 23, 42)))
+                using (var groundBrush = new SolidBrush(Color.FromArgb(15, 32, 56)))
                 {
                     g.FillRectangle(groundBrush, 0, height - 35, width, 35);
                 }
 
-                // Architectural Hospital Center Building
                 int bWidth = (int)(width * 0.55);
                 int bHeight = (int)(height * 0.65);
                 int bX = (width - bWidth) / 2;
@@ -75,7 +64,7 @@ namespace HospitalManagementSystem.Helpers
                     g.FillRectangle(buildingBrush, bX, bY, bWidth, bHeight);
                 }
 
-                // Left wing
+                // Left & right wings
                 int wingW = (int)(width * 0.22);
                 int wingH = (int)(bHeight * 0.75);
                 using (var wingBrush = new SolidBrush(Color.FromArgb(203, 213, 225)))
@@ -85,7 +74,7 @@ namespace HospitalManagementSystem.Helpers
                 }
 
                 // Windows in rows
-                using (var winBrush = new SolidBrush(Color.FromArgb(59, 130, 246)))
+                using (var winBrush = new SolidBrush(UITheme.AccentBlue))
                 {
                     int winW = 14;
                     int winH = 16;
@@ -101,11 +90,11 @@ namespace HospitalManagementSystem.Helpers
                     }
                 }
 
-                // Big Red/White Medical Cross on Front Facade
+                // Medical Cross on Front Facade
                 int crossSize = 36;
                 int crossX = bX + (bWidth - crossSize) / 2;
                 int crossY = bY + 10;
-                using (var redBrush = new SolidBrush(Color.FromArgb(239, 68, 68)))
+                using (var redBrush = new SolidBrush(UITheme.DangerRed))
                 {
                     int barW = 10;
                     int barH = crossSize;
@@ -113,8 +102,8 @@ namespace HospitalManagementSystem.Helpers
                     g.FillRectangle(redBrush, crossX, crossY + (crossSize - barW) / 2, barH, barW);
                 }
 
-                // Modern Entrance Glass Doors
-                using (var doorBrush = new SolidBrush(Color.FromArgb(30, 41, 59)))
+                // Entrance Glass Doors
+                using (var doorBrush = new SolidBrush(UITheme.NavyMedium))
                 {
                     int doorW = 40;
                     int doorH = 30;
@@ -130,9 +119,32 @@ namespace HospitalManagementSystem.Helpers
                 }
 
                 // Ambulance bay awning
-                using (var awningBrush = new SolidBrush(Color.FromArgb(37, 99, 235)))
+                using (var awningBrush = new SolidBrush(UITheme.PrimaryBlue))
                 {
                     g.FillRectangle(awningBrush, bX + (bWidth - 60) / 2, height - 65, 60, 6);
+                }
+            }
+            return bmp;
+        }
+
+        public static Bitmap CreateKpiBadge(string iconType, Color accentColor, int size = 42)
+        {
+            var bmp = new Bitmap(size, size);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                Color bgTint = Color.FromArgb(24, accentColor.R, accentColor.G, accentColor.B);
+                using (var bgBrush = new SolidBrush(bgTint))
+                using (var path = UITheme.GetRoundedRectangle(new Rectangle(0, 0, size - 1, size - 1), 10))
+                {
+                    g.FillPath(bgBrush, path);
+                }
+
+                int iconSize = 20;
+                using (var icon = CreateNavIcon(iconType, accentColor, iconSize))
+                {
+                    int pad = (size - iconSize) / 2;
+                    g.DrawImage(icon, pad, pad, iconSize, iconSize);
                 }
             }
             return bmp;
@@ -144,13 +156,13 @@ namespace HospitalManagementSystem.Helpers
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                using (var pen = new Pen(color, 2f))
+                float stroke = Math.Max(1.5f, size / 10f);
+                using (var pen = new Pen(color, stroke) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 using (var brush = new SolidBrush(color))
                 {
                     switch (type.ToLowerInvariant())
                     {
                         case "dashboard":
-                            // 4 squares
                             int half = (size - 6) / 2;
                             g.FillRectangle(brush, 2, 2, half, half);
                             g.FillRectangle(brush, size - 2 - half, 2, half, half);
@@ -159,60 +171,91 @@ namespace HospitalManagementSystem.Helpers
                             break;
 
                         case "patients":
-                            // Person profile
-                            g.FillEllipse(brush, size / 2 - 4, 2, 8, 8);
-                            g.FillPie(brush, size / 2 - 8, 9, 16, 12, 0, -180);
+                            g.FillEllipse(brush, size / 2f - size * 0.2f, 2, size * 0.4f, size * 0.4f);
+                            g.FillPie(brush, size / 2f - size * 0.38f, size * 0.46f, size * 0.76f, size * 0.6f, 0, -180);
                             break;
 
                         case "doctors":
-                            // Stethoscope / Cross
-                            g.FillEllipse(brush, size / 2 - 3, 2, 6, 6);
+                            g.DrawEllipse(pen, size / 2f - 3, 2, 6, 6);
                             g.DrawArc(pen, 3, 7, size - 6, size - 9, 0, 180);
-                            g.DrawLine(pen, size / 2, size - 4, size / 2, size - 1);
+                            g.DrawLine(pen, size / 2, size - 4, size / 2, size - 2);
                             break;
 
                         case "appointments":
-                            // Calendar
-                            g.DrawRectangle(pen, 2, 4, size - 4, size - 6);
-                            g.DrawLine(pen, 2, 8, size - 2, 8);
+                            g.DrawRectangle(pen, 2, 4, size - 5, size - 6);
+                            g.DrawLine(pen, 2, 8, size - 3, 8);
                             g.DrawLine(pen, 5, 2, 5, 5);
                             g.DrawLine(pen, size - 6, 2, size - 6, 5);
                             break;
 
                         case "records":
-                            // Clipboard / document
-                            g.DrawRectangle(pen, 3, 3, size - 6, size - 5);
-                            g.DrawLine(pen, 6, 8, size - 6, 8);
-                            g.DrawLine(pen, 6, 11, size - 6, 11);
-                            g.DrawLine(pen, 6, 14, size - 10, 14);
+                            g.DrawRectangle(pen, 3, 2, size - 6, size - 4);
+                            g.DrawLine(pen, 6, (int)(size * 0.38), size - 6, (int)(size * 0.38));
+                            g.DrawLine(pen, 6, (int)(size * 0.56), size - 6, (int)(size * 0.56));
+                            g.DrawLine(pen, 6, (int)(size * 0.74), size - 9, (int)(size * 0.74));
                             break;
 
                         case "users":
-                            // Shield / User key
                             g.DrawEllipse(pen, 3, 3, size - 6, size - 6);
-                            g.FillEllipse(brush, size / 2 - 2, size / 2 - 2, 4, 4);
+                            g.FillEllipse(brush, size / 2f - 2.5f, size / 2f - 2.5f, 5, 5);
                             break;
 
                         case "reports":
-                            // Bar chart
-                            g.FillRectangle(brush, 3, size - 8, 3, 6);
-                            g.FillRectangle(brush, 8, size - 13, 3, 11);
-                            g.FillRectangle(brush, 13, size - 17, 3, 15);
+                            int bw = Math.Max(2, size / 6);
+                            g.FillRectangle(brush, 3, size - (int)(size * 0.4), bw, (int)(size * 0.3));
+                            g.FillRectangle(brush, size / 2 - bw / 2, size - (int)(size * 0.65), bw, (int)(size * 0.55));
+                            g.FillRectangle(brush, size - 3 - bw, size - (int)(size * 0.85), bw, (int)(size * 0.75));
                             break;
 
                         case "settings":
-                            // Gear
                             g.DrawEllipse(pen, 4, 4, size - 8, size - 8);
-                            g.DrawLine(pen, size / 2, 1, size / 2, size - 1);
-                            g.DrawLine(pen, 1, size / 2, size - 1, size / 2);
+                            g.DrawLine(pen, size / 2, 1, size / 2, size - 2);
+                            g.DrawLine(pen, 1, size / 2, size - 2, size / 2);
                             break;
 
                         case "logout":
-                            // Exit door
-                            g.DrawRectangle(pen, 2, 2, 10, size - 4);
-                            g.DrawLine(pen, 9, size / 2, size - 2, size / 2);
+                            g.DrawRectangle(pen, 2, 2, size / 2, size - 4);
+                            g.DrawLine(pen, size / 2 - 1, size / 2, size - 2, size / 2);
                             g.DrawLine(pen, size - 5, size / 2 - 3, size - 2, size / 2);
                             g.DrawLine(pen, size - 5, size / 2 + 3, size - 2, size / 2);
+                            break;
+
+                        case "refresh":
+                        case "sync":
+                            g.DrawArc(pen, 3, 3, size - 6, size - 6, 30, 270);
+                            g.DrawLine(pen, size - 5, 4, size - 3, 8);
+                            g.DrawLine(pen, size - 5, 4, size - 9, 5);
+                            break;
+
+                        case "print":
+                            g.DrawRectangle(pen, 4, 2, size - 8, 5);
+                            g.DrawRectangle(pen, 2, 7, size - 5, size - 11);
+                            g.DrawLine(pen, 5, size - 4, size - 6, size - 4);
+                            break;
+
+                        case "export":
+                            g.DrawLine(pen, size / 2, 2, size / 2, size - 6);
+                            g.DrawLine(pen, size / 2 - 3, size - 9, size / 2, size - 6);
+                            g.DrawLine(pen, size / 2 + 3, size - 9, size / 2, size - 6);
+                            g.DrawLine(pen, 3, size - 3, size - 4, size - 3);
+                            break;
+
+                        case "clock":
+                            g.DrawEllipse(pen, 2, 2, size - 5, size - 5);
+                            g.DrawLine(pen, size / 2, size / 2, size / 2, 5);
+                            g.DrawLine(pen, size / 2, size / 2, size - 6, size / 2);
+                            break;
+
+                        case "location":
+                            g.DrawEllipse(pen, size / 2f - 4, 2, 8, 8);
+                            g.DrawLine(pen, size / 2f - 3.5f, 8, size / 2f, size - 2);
+                            g.DrawLine(pen, size / 2f + 3.5f, 8, size / 2f, size - 2);
+                            g.FillEllipse(brush, size / 2f - 1.5f, 4.5f, 3, 3);
+                            break;
+
+                        case "plus":
+                            g.DrawLine(pen, size / 2, 3, size / 2, size - 4);
+                            g.DrawLine(pen, 3, size / 2, size - 4, size / 2);
                             break;
 
                         default:
@@ -225,4 +268,3 @@ namespace HospitalManagementSystem.Helpers
         }
     }
 }
-
