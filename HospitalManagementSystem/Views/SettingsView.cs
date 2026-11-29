@@ -4,16 +4,15 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using HospitalManagementSystem.Data;
-using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
+using HospitalManagementSystem.Presenters;
 using HospitalManagementSystem.Services;
 
 namespace HospitalManagementSystem.Views
 {
-    public class SettingsView : UserControl
+    public class SettingsView : BaseHospitalView, ISettingsView
     {
-        private readonly DashboardDataAccess _dashboardDA = new DashboardDataAccess();
-        private readonly UserDataAccess _userDA = new UserDataAccess();
+        private readonly SettingsPresenter _presenter;
 
         // Hospital Info Fields
         private TextBox txtHospitalName = null!;
@@ -33,6 +32,7 @@ namespace HospitalManagementSystem.Views
 
         public SettingsView()
         {
+            _presenter = new SettingsPresenter(this);
             InitializeComponent();
         }
 
@@ -245,18 +245,7 @@ namespace HospitalManagementSystem.Views
 
             var btnSyncDoctors = UITheme.CreateSuccessButton("Sync Doctor Roster (18 Doctors across 3 Seasons)", 420, 36, "sync");
             btnSyncDoctors.Location = new Point(16, 205);
-            btnSyncDoctors.Click += (s, e) =>
-            {
-                if (DoctorDataAccess.CleanDummyDoctorsAndSyncRoster())
-                {
-                    MessageBox.Show("Doldam medical specialists across all 3 seasons synchronized successfully!\n\n18 Doctors available with photos, specialties, and rooms.",
-                        "Roster Synchronized", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
-                {
-                    MessageBox.Show("Could not synchronize roster. Please check database connection.", "Sync Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            };
+            btnSyncDoctors.Click += (s, e) => _presenter.SyncDoctors();
             pnlAboutCard.Controls.Add(btnSyncDoctors);
 
             mainLayout.Controls.Add(pnlAboutCard, 1, 1);
@@ -273,41 +262,34 @@ namespace HospitalManagementSystem.Views
             y += 38;
         }
 
-        public void LoadSettings()
-        {
-            try
-            {
-                var settings = _dashboardDA.GetHospitalSettings();
-                txtHospitalName.Text = settings.GetValueOrDefault("HospitalName", "Doldam Hospital & Regional Trauma Center (돌담병원)");
-                txtAddress.Text = settings.GetValueOrDefault("HospitalAddress", "118 Doldam-gil, Jeongseon-gun, Gangwon-do, South Korea");
-                txtPhone.Text = settings.GetValueOrDefault("HospitalPhone", "+82 33-560-1114");
-                txtEmail.Text = settings.GetValueOrDefault("HospitalEmail", "contact@doldam-hospital.kr");
-                txtEmergencyHotline.Text = settings.GetValueOrDefault("EmergencyHotline", "+82 33-560-9119 (Doldam ER / Trauma Center)");
+        public void LoadSettings() => _presenter.LoadSettings();
 
-                txtConnectionString.Text = DatabaseHelper.ConnectionString;
-            }
-            catch
-            {
-                // Ignore load errors
-            }
+        public void BindSettings(Dictionary<string, string> settings, string connectionString)
+        {
+            txtHospitalName.Text = settings.GetValueOrDefault("HospitalName", "Doldam Hospital & Regional Trauma Center (돌담병원)");
+            txtAddress.Text = settings.GetValueOrDefault("HospitalAddress", "118 Doldam-gil, Jeongseon-gun, Gangwon-do, South Korea");
+            txtPhone.Text = settings.GetValueOrDefault("HospitalPhone", "+82 33-560-1114");
+            txtEmail.Text = settings.GetValueOrDefault("HospitalEmail", "contact@doldam-hospital.kr");
+            txtEmergencyHotline.Text = settings.GetValueOrDefault("EmergencyHotline", "+82 33-560-9119 (Doldam ER / Trauma Center)");
+            txtConnectionString.Text = connectionString;
+        }
+
+        public void SetConnectionStatus(string message, bool isSuccess)
+        {
+            lblDbStatus.Text = $"Connection Status: {message}";
+            lblDbStatus.ForeColor = isSuccess ? UITheme.SuccessGreen : UITheme.DangerRed;
+            if (isSuccess) ShowInfo(message, "Database Connection");
+            else ShowError(message, "Connection Error");
         }
 
         private void SaveHospitalInfo()
         {
-            try
-            {
-                _dashboardDA.SaveHospitalSetting("HospitalName", txtHospitalName.Text.Trim());
-                _dashboardDA.SaveHospitalSetting("HospitalAddress", txtAddress.Text.Trim());
-                _dashboardDA.SaveHospitalSetting("HospitalPhone", txtPhone.Text.Trim());
-                _dashboardDA.SaveHospitalSetting("HospitalEmail", txtEmail.Text.Trim());
-                _dashboardDA.SaveHospitalSetting("EmergencyHotline", txtEmergencyHotline.Text.Trim());
-
-                MessageBox.Show("Hospital settings saved successfully!", "Settings Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to save settings: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.SaveHospitalSettings(
+                txtHospitalName.Text.Trim(),
+                txtAddress.Text.Trim(),
+                txtPhone.Text.Trim(),
+                txtEmail.Text.Trim(),
+                txtEmergencyHotline.Text.Trim());
         }
 
         private void ChangePassword()
@@ -316,99 +298,69 @@ namespace HospitalManagementSystem.Views
 
             if (string.IsNullOrWhiteSpace(txtCurrentPass.Text))
             {
-                MessageBox.Show("Please enter your current password.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("Please enter your current password.", "Validation Error");
                 return;
             }
 
             if (!PasswordHelper.VerifyPassword(txtCurrentPass.Text, AuthService.CurrentUser.Password))
             {
-                MessageBox.Show("The current password entered is incorrect.", "Authentication Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowError("The current password entered is incorrect.", "Authentication Failed");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(txtNewPass.Text) || txtNewPass.Text.Length < 4)
             {
-                MessageBox.Show("New password must be at least 4 characters long.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("New password must be at least 4 characters long.", "Validation Error");
                 return;
             }
 
             if (txtNewPass.Text != txtConfirmPass.Text)
             {
-                MessageBox.Show("New password and confirmation password do not match.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("New password and confirmation password do not match.", "Validation Error");
                 return;
             }
 
-            try
-            {
-                _userDA.ChangePassword(AuthService.CurrentUser.UserID, txtNewPass.Text);
-                AuthService.CurrentUser.Password = PasswordHelper.HashPassword(txtNewPass.Text);
-                MessageBox.Show("Password updated successfully!", "Security Notice", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                txtCurrentPass.Clear();
-                txtNewPass.Clear();
-                txtConfirmPass.Clear();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to change password: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.ChangePassword(txtNewPass.Text);
+            AuthService.CurrentUser.Password = PasswordHelper.HashPassword(txtNewPass.Text);
+            txtCurrentPass.Clear();
+            txtNewPass.Clear();
+            txtConfirmPass.Clear();
         }
 
         private void TestDatabaseConnection()
         {
-            DatabaseHelper.ConnectionString = txtConnectionString.Text.Trim();
-            if (DatabaseHelper.TestConnection(out string error))
-            {
-                lblDbStatus.Text = "Connection Status: Connected successfully to SQL Server!";
-                lblDbStatus.ForeColor = UITheme.SuccessGreen;
-                MessageBox.Show("Connection established successfully!", "SQL Server Connection", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                lblDbStatus.Text = "Connection Status: Connection failed.";
-                lblDbStatus.ForeColor = UITheme.DangerRed;
-                MessageBox.Show($"Could not connect to SQL Server:\n\n{error}", "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.TestAndSaveConnection(txtConnectionString.Text.Trim());
         }
 
         private void RunSchemaScript()
         {
-            var res = MessageBox.Show("Are you sure you want to execute the database creation script against the current SQL Server connection?\n\nThis will verify/create tables and sample data.",
+            var res = MessageBox.Show("Are you sure you want to execute the database creation script against the current database connection?\n\nThis will verify/create tables and sample data.",
                 "Execute Script", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (res == DialogResult.Yes)
             {
                 try
                 {
-                    string scriptPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "HospitalDB.sql");
+                    string scriptName = DatabaseHelper.IsPostgreSql ? "init_postgres.sql" : "HospitalDB.sql";
+                    string scriptPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, scriptName);
                     if (!File.Exists(scriptPath))
                     {
-                        // Look in project folder
-                        string altPath = Path.Combine(Application.StartupPath, "..", "..", "..", "HospitalDB.sql");
+                        string altPath = Path.Combine(Application.StartupPath, "..", "..", "..", scriptName);
                         if (File.Exists(altPath)) scriptPath = altPath;
                     }
 
                     if (File.Exists(scriptPath))
                     {
-                        string sql = File.ReadAllText(scriptPath);
-                        DatabaseHelper.ExecuteSqlScript(sql, out int batches, out string? err);
-                        if (err == null)
-                        {
-                            MessageBox.Show($"Database script executed successfully ({batches} batches executed)!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        }
-                        else
-                        {
-                            MessageBox.Show($"Script execution error:\n{err}", "Script Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                        }
+                        _presenter.ExecuteSqlScript(File.ReadAllText(scriptPath));
                     }
                     else
                     {
-                        MessageBox.Show($"Could not locate 'HospitalDB.sql' at {scriptPath}", "File Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        ShowWarning($"Could not locate '{scriptName}' at {scriptPath}", "File Not Found");
                     }
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Execution failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    ShowError($"Execution failed: {ex.Message}");
                 }
             }
         }

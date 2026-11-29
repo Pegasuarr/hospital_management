@@ -2,16 +2,16 @@ using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
 using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Presenters;
 using HospitalManagementSystem.Services;
 
 namespace HospitalManagementSystem.Views
 {
-    public class UsersView : UserControl
+    public class UsersView : BaseHospitalView, IUsersView
     {
-        private readonly UserDataAccess _userDA = new UserDataAccess();
+        private readonly UsersPresenter _presenter;
 
         // Form fields
         private TextBox txtUserId = null!;
@@ -27,6 +27,7 @@ namespace HospitalManagementSystem.Views
 
         public UsersView()
         {
+            _presenter = new UsersPresenter(this);
             InitializeComponent();
         }
 
@@ -211,23 +212,21 @@ namespace HospitalManagementSystem.Views
                 return;
             }
 
-            try
-            {
-                DoctorDataAccess.EnsureDrRomanticRoster(force: true);
-                DataTable dt = _userDA.GetAllUsers();
-                dgvUsers.DataSource = dt;
-                lblTotalCount.Text = $"Total: {dt.Rows.Count} users";
+            _presenter.LoadUsers();
+        }
 
-                if (dgvUsers.Columns.Contains("Password") && dgvUsers.Columns["Password"] != null)
-                {
-                    dgvUsers.Columns["Password"]!.Visible = false;
-                }
-            }
-            catch (Exception ex)
+        public void BindUsers(DataTable dt)
+        {
+            dgvUsers.DataSource = dt;
+            lblTotalCount.Text = $"Total: {dt.Rows.Count} users";
+
+            if (dgvUsers.Columns.Contains("Password") && dgvUsers.Columns["Password"] != null)
             {
-                MessageBox.Show($"Error loading users: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                dgvUsers.Columns["Password"]!.Visible = false;
             }
         }
+
+        public void ClearUserForm() => ClearForm();
 
         private void DgvUsers_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
@@ -284,36 +283,19 @@ namespace HospitalManagementSystem.Views
                 IsActive = chkIsActive.Checked
             };
 
-            try
+            bool updatePass = false;
+            if (!isNew)
             {
-                if (isNew)
+                if (!int.TryParse(txtUserId.Text, out int uid))
                 {
-                    if (_userDA.AddUser(user))
-                    {
-                        MessageBox.Show($"User account '{user.Username}' ({user.Role}) created successfully!", 
-                            "Account Created", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
+                    ShowWarning("Please select a user account to update.", "Selection Required");
+                    return;
                 }
-                else
-                {
-                    if (!int.TryParse(txtUserId.Text, out int uid))
-                    {
-                        MessageBox.Show("Please select a user account to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                    user.UserID = uid;
-                    bool updatePass = !string.IsNullOrWhiteSpace(txtPassword.Text);
-                    _userDA.UpdateUser(user, updatePassword: updatePass);
-                    MessageBox.Show($"User #{user.UserID} updated successfully!", "Update Completed", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
+                user.UserID = uid;
+                updatePass = !string.IsNullOrWhiteSpace(txtPassword.Text);
+            }
 
-                ClearForm();
-                LoadUsers();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"User operation failed: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.SaveUser(user, isNew, updatePass);
         }
 
         private void DeleteUser()
@@ -326,32 +308,22 @@ namespace HospitalManagementSystem.Views
 
             if (!int.TryParse(txtUserId.Text, out int uid))
             {
-                MessageBox.Show("Please select a user account to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("Please select a user account to delete.", "Selection Required");
                 return;
             }
 
             if (AuthService.CurrentUser?.UserID == uid)
             {
-                MessageBox.Show("You cannot delete your own currently logged-in account!", "Operation Blocked", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("You cannot delete your own currently logged-in account!", "Operation Blocked");
                 return;
             }
 
-            var result = MessageBox.Show($"Are you sure you want to permanently delete user '{txtUsername.Text}'?", 
+            var result = MessageBox.Show($"Are you sure you want to permanently delete user '{txtUsername.Text}'?",
                 "Confirm Account Deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
             if (result == DialogResult.Yes)
             {
-                try
-                {
-                    _userDA.DeleteUser(uid);
-                    MessageBox.Show("User account removed.", "Account Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    ClearForm();
-                    LoadUsers();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Delete failed: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                _presenter.DeleteUser(uid);
             }
         }
 

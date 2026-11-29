@@ -7,14 +7,13 @@ using System.Windows.Forms;
 using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
 using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Presenters;
 
 namespace HospitalManagementSystem.Views
 {
-    public class AppointmentsView : UserControl
+    public class AppointmentsView : BaseHospitalView, IAppointmentsView
     {
-        private readonly AppointmentDataAccess _appointmentDA = new AppointmentDataAccess();
-        private readonly PatientDataAccess _patientDA = new PatientDataAccess();
-        private readonly DoctorDataAccess _doctorDA = new DoctorDataAccess();
+        private readonly AppointmentsPresenter _presenter;
 
         // Form fields
         private TextBox txtAppointmentId = null!;
@@ -46,6 +45,7 @@ namespace HospitalManagementSystem.Views
 
         public AppointmentsView()
         {
+            _presenter = new AppointmentsPresenter(this);
             InitializeComponent();
         }
 
@@ -266,12 +266,7 @@ namespace HospitalManagementSystem.Views
             flowButtons.Controls.Add(btnCancel);
 
             var btnSyncRoster = UITheme.CreateSuccessButton("Sync Doctor Roster", 355, 34, "sync");
-            btnSyncRoster.Click += (s, e) =>
-            {
-                DoctorDataAccess.CleanDummyDoctorsAndSyncRoster();
-                LoadData();
-                MessageBox.Show("Doctor roster re-synchronized across Seasons 1, 2, and 3!", "Sync Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            };
+            btnSyncRoster.Click += (s, e) => _presenter.SyncRoster();
             flowButtons.Controls.Add(btnSyncRoster);
 
             pnlFormCard.Controls.Add(flowButtons);
@@ -356,40 +351,35 @@ namespace HospitalManagementSystem.Views
             Controls.Add(mainLayout);
         }
 
-        public void LoadData()
+        public void LoadData() => _presenter.LoadData();
+
+        public void BindLookups(List<Patient> patients, List<Doctor> doctors)
         {
-            try
-            {
-                DoctorDataAccess.EnsureDrRomanticRoster();
+            _patientsList = patients;
+            cmbPatients.DataSource = null;
+            cmbPatients.DisplayMember = "DisplayText";
+            cmbPatients.ValueMember = "PatientID";
+            cmbPatients.DataSource = _patientsList;
 
-                // Refresh dropdowns
-                _patientsList = _patientDA.GetPatientsList();
-                cmbPatients.DataSource = null;
-                cmbPatients.DisplayMember = "DisplayText";
-                cmbPatients.ValueMember = "PatientID";
-                cmbPatients.DataSource = _patientsList;
+            _doctorsList = doctors;
+            cmbDoctors.DataSource = null;
+            cmbDoctors.DisplayMember = "DisplayText";
+            cmbDoctors.ValueMember = "DoctorID";
+            cmbDoctors.DataSource = _doctorsList;
 
-                _doctorsList = _doctorDA.GetActiveDoctors();
-                cmbDoctors.DataSource = null;
-                cmbDoctors.DisplayMember = "DisplayText";
-                cmbDoctors.ValueMember = "DoctorID";
-                cmbDoctors.DataSource = _doctorsList;
-
-                UpdateDoctorPreview();
-
-                // Load Grid
-                DataTable dt = _appointmentDA.GetAllAppointments();
-                dgvAppointments.DataSource = dt;
-                lblTotalCount.Text = $"Total: {dt.Rows.Count} appointments";
-
-                if (dgvAppointments.Columns.Contains("PatientID") && dgvAppointments.Columns["PatientID"] != null) dgvAppointments.Columns["PatientID"]!.Visible = false;
-                if (dgvAppointments.Columns.Contains("DoctorID") && dgvAppointments.Columns["DoctorID"] != null) dgvAppointments.Columns["DoctorID"]!.Visible = false;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading appointments: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            UpdateDoctorPreview();
         }
+
+        public void BindAppointments(DataTable dt)
+        {
+            dgvAppointments.DataSource = dt;
+            lblTotalCount.Text = $"Total: {dt.Rows.Count} appointments";
+
+            if (dgvAppointments.Columns.Contains("PatientID") && dgvAppointments.Columns["PatientID"] != null) dgvAppointments.Columns["PatientID"]!.Visible = false;
+            if (dgvAppointments.Columns.Contains("DoctorID") && dgvAppointments.Columns["DoctorID"] != null) dgvAppointments.Columns["DoctorID"]!.Visible = false;
+        }
+
+        public void ClearAppointmentForm() => ClearForm();
 
         private void UpdateDoctorPreview()
         {
@@ -437,20 +427,10 @@ namespace HospitalManagementSystem.Views
 
         private void PerformSearch()
         {
-            try
-            {
-                string kw = txtSearch.Text.Trim();
-                string st = cmbStatusFilter.SelectedItem?.ToString() ?? "All";
-                DateTime? dt = chkEnableDateFilter.Checked ? dtpFilterDate.Value : null;
-
-                DataTable res = _appointmentDA.SearchAppointments(kw, st, dt);
-                dgvAppointments.DataSource = res;
-                lblTotalCount.Text = $"Found: {res.Rows.Count} appointments";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Search error: {ex.Message}", "Search Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            string kw = txtSearch.Text.Trim();
+            string st = cmbStatusFilter.SelectedItem?.ToString() ?? "All";
+            DateTime? dt = chkEnableDateFilter.Checked ? dtpFilterDate.Value : null;
+            _presenter.Search(kw, st, dt);
         }
 
         private void DgvAppointments_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -513,10 +493,10 @@ namespace HospitalManagementSystem.Views
             }
 
             // Conflict check
-            if (_appointmentDA.HasConflict(doctorId, apptTime, currentApptId, out string conflictDetails))
+            if (_presenter.HasConflict(doctorId, apptTime, currentApptId, out string conflictDetails))
             {
-                MessageBox.Show($"Scheduling Conflict Detected!\n\n{conflictDetails}\n\nPlease choose a different time slot or doctor.",
-                    "Doctor Schedule Conflict", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning($"Scheduling Conflict Detected!\n\n{conflictDetails}\n\nPlease choose a different time slot or doctor.",
+                    "Doctor Schedule Conflict");
                 return;
             }
 
@@ -529,54 +509,19 @@ namespace HospitalManagementSystem.Views
                 Reason = txtReason.Text.Trim()
             };
 
-            try
-            {
-                if (isNew)
-                {
-                    int id = _appointmentDA.BookAppointment(appt);
-                    MessageBox.Show($"Appointment #{id} booked successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                else
-                {
-                    appt.AppointmentID = currentApptId!.Value;
-                    if (_appointmentDA.UpdateAppointment(appt))
-                    {
-                        MessageBox.Show($"Appointment #{appt.AppointmentID} updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    else
-                    {
-                        MessageBox.Show("Failed to update appointment.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-
-                LoadData();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Database error: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            if (!isNew) appt.AppointmentID = currentApptId!.Value;
+            _presenter.SaveAppointment(appt, isNew);
         }
 
         private void ChangeStatus(string newStatus)
         {
             if (!int.TryParse(txtAppointmentId.Text, out int id))
             {
-                MessageBox.Show("Please select an appointment from the table first.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("Please select an appointment from the table first.", "Selection Required");
                 return;
             }
 
-            try
-            {
-                if (_appointmentDA.UpdateStatus(id, newStatus))
-                {
-                    MessageBox.Show($"Appointment #{id} marked as {newStatus}.", "Status Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadData();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to update status: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.UpdateStatus(id, newStatus);
         }
 
         private void ClearForm()

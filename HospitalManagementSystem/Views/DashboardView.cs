@@ -3,16 +3,15 @@ using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
-using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
 using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Presenters;
 
 namespace HospitalManagementSystem.Views
 {
-    public class DashboardView : UserControl
+    public class DashboardView : BaseHospitalView, IDashboardView
     {
-        private readonly DashboardDataAccess _dashboardDA = new DashboardDataAccess();
-        private readonly AppointmentDataAccess _appointmentDA = new AppointmentDataAccess();
+        private readonly DashboardPresenter _presenter;
 
         // Cards
         private Label lblTotalPatients = null!;
@@ -28,6 +27,7 @@ namespace HospitalManagementSystem.Views
 
         public DashboardView()
         {
+            _presenter = new DashboardPresenter(this);
             InitializeComponent();
         }
 
@@ -205,28 +205,24 @@ namespace HospitalManagementSystem.Views
 
         public void LoadDashboardData()
         {
-            try
-            {
-                DoctorDataAccess.EnsureDrRomanticRoster();
-                var stats = _dashboardDA.GetDashboardStats();
-                lblTotalPatients.Text = stats.TotalPatients.ToString("N0");
-                lblTotalDoctors.Text = stats.TotalDoctors.ToString("N0");
-                lblTotalAppointments.Text = stats.TotalAppointments.ToString("N0");
-                lblTodayAppointments.Text = stats.TodayAppointments.ToString("N0");
+            _presenter.LoadDashboard();
+        }
 
-                DataTable dtToday = _appointmentDA.GetTodayAppointments();
-                dgvToday.DataSource = dtToday;
+        public void DisplayStats(DashboardStats stats)
+        {
+            lblTotalPatients.Text = stats.TotalPatients.ToString("N0");
+            lblTotalDoctors.Text = stats.TotalDoctors.ToString("N0");
+            lblTotalAppointments.Text = stats.TotalAppointments.ToString("N0");
+            lblTodayAppointments.Text = stats.TodayAppointments.ToString("N0");
+            chart.SetData(stats.MonthlyAppointments, "Monthly Outpatient & Trauma Volume");
+        }
 
-                if (dgvToday.Columns.Contains("PatientID") && dgvToday.Columns["PatientID"] != null) dgvToday.Columns["PatientID"]!.Visible = false;
-                if (dgvToday.Columns.Contains("DoctorID") && dgvToday.Columns["DoctorID"] != null) dgvToday.Columns["DoctorID"]!.Visible = false;
+        public void DisplayTodayAppointments(DataTable appointments)
+        {
+            dgvToday.DataSource = appointments;
 
-                chart.SetData(stats.MonthlyAppointments, "Monthly Outpatient & Trauma Volume");
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Could not load dashboard data:\n{ex.Message}", "Dashboard Notice",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            if (dgvToday.Columns.Contains("PatientID") && dgvToday.Columns["PatientID"] != null) dgvToday.Columns["PatientID"]!.Visible = false;
+            if (dgvToday.Columns.Contains("DoctorID") && dgvToday.Columns["DoctorID"] != null) dgvToday.Columns["DoctorID"]!.Visible = false;
         }
     }
 }

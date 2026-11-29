@@ -7,12 +7,13 @@ using System.Windows.Forms;
 using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
 using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Presenters;
 
 namespace HospitalManagementSystem.Views
 {
-    public class DoctorsView : UserControl
+    public class DoctorsView : BaseHospitalView, IDoctorsView
     {
-        private readonly DoctorDataAccess _doctorDA = new DoctorDataAccess();
+        private readonly DoctorsPresenter _presenter;
 
         // Doctor Avatar & Profile
         private PictureBox picAvatar = null!;
@@ -41,6 +42,7 @@ namespace HospitalManagementSystem.Views
 
         public DoctorsView()
         {
+            _presenter = new DoctorsPresenter(this);
             InitializeComponent();
         }
 
@@ -333,54 +335,38 @@ namespace HospitalManagementSystem.Views
             y += 36;
         }
 
-        public void LoadDoctors()
+        public void LoadDoctors() => _presenter.LoadDoctors();
+
+        public void BindDoctors(DataTable dt)
         {
-            try
+            dgvDoctors.DataSource = dt;
+            lblTotalCount.Text = $"Total: {dt.Rows.Count} doctors (Doldam)";
+            if (dgvDoctors.Rows.Count > 0)
             {
-                DoctorDataAccess.EnsureDrRomanticRoster();
-
-                DataTable dt = _doctorDA.GetAllDoctors();
-                dgvDoctors.DataSource = dt;
-                lblTotalCount.Text = $"Total: {dt.Rows.Count} doctors (Doldam)";
-
-                // Refresh filter options
-                string currentSel = cmbSpecFilter.SelectedItem?.ToString() ?? "All";
-                cmbSpecFilter.Items.Clear();
-                cmbSpecFilter.Items.Add("All");
-                foreach (string sp in _doctorDA.GetSpecializations())
-                {
-                    cmbSpecFilter.Items.Add(sp);
-                }
-                cmbSpecFilter.SelectedItem = cmbSpecFilter.Items.Contains(currentSel) ? currentSel : "All";
-
-                // Select Master Kim by default if present
-                if (dgvDoctors.Rows.Count > 0)
-                {
-                    SelectDoctorRow(0);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading doctors: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SelectDoctorRow(0);
             }
         }
 
+        public void BindSpecializations(List<string> specializations)
+        {
+            string currentSel = cmbSpecFilter.SelectedItem?.ToString() ?? "All";
+            cmbSpecFilter.Items.Clear();
+            cmbSpecFilter.Items.Add("All");
+            foreach (string sp in specializations)
+            {
+                cmbSpecFilter.Items.Add(sp);
+            }
+            cmbSpecFilter.SelectedItem = cmbSpecFilter.Items.Contains(currentSel) ? currentSel : "All";
+        }
+
+        public void ClearDoctorForm() => ClearForm();
+
         private void PerformSearch()
         {
-            try
-            {
-                string kw = txtSearch.Text.Trim();
-                string spec = cmbSpecFilter.SelectedItem?.ToString() ?? "All";
-                string st = cmbStatusFilter.SelectedItem?.ToString() ?? "All";
-
-                DataTable dt = _doctorDA.SearchDoctors(kw, spec, st);
-                dgvDoctors.DataSource = dt;
-                lblTotalCount.Text = $"Found: {dt.Rows.Count} doctors";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Search error: {ex.Message}", "Search Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            string kw = txtSearch.Text.Trim();
+            string spec = cmbSpecFilter.SelectedItem?.ToString() ?? "All";
+            string st = cmbStatusFilter.SelectedItem?.ToString() ?? "All";
+            _presenter.Search(kw, spec, st);
         }
 
         private void DgvDoctors_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -500,45 +486,24 @@ namespace HospitalManagementSystem.Views
                 IsActive = chkIsActive.Checked
             };
 
-            try
+            if (!isNew)
             {
-                if (isNew)
+                if (!int.TryParse(txtDoctorId.Text, out int docId))
                 {
-                    int id = _doctorDA.AddDoctor(doctor);
-                    MessageBox.Show($"Doctor '{doctor.FullName}' added successfully with ID #{id}!", "Doctor Added", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ShowWarning("Please select a doctor to update.", "Selection Required");
+                    return;
                 }
-                else
-                {
-                    if (!int.TryParse(txtDoctorId.Text, out int docId))
-                    {
-                        MessageBox.Show("Please select a doctor to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    doctor.DoctorID = docId;
-                    if (_doctorDA.UpdateDoctor(doctor))
-                    {
-                        MessageBox.Show($"Doctor #{docId} '{doctor.FullName}' updated successfully!", "Doctor Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
-                    else
-                    {
-                        MessageBox.Show("Failed to update doctor. Please try again.", "Update Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-
-                LoadDoctors();
+                doctor.DoctorID = docId;
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Database error while saving doctor:\n\n{ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+
+            _presenter.SaveDoctor(doctor, isNew);
         }
 
         private void DeleteDoctor()
         {
             if (!int.TryParse(txtDoctorId.Text, out int docId))
             {
-                MessageBox.Show("Please select a doctor to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("Please select a doctor to delete.", "Selection Required");
                 return;
             }
 
@@ -547,23 +512,7 @@ namespace HospitalManagementSystem.Views
 
             if (confirm == DialogResult.Yes)
             {
-                try
-                {
-                    if (_doctorDA.DeleteDoctor(docId))
-                    {
-                        MessageBox.Show($"Doctor #{docId} was deleted successfully.", "Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        ClearForm();
-                        LoadDoctors();
-                    }
-                    else
-                    {
-                        MessageBox.Show("Failed to delete doctor. It may be referenced by appointments or patient records.", "Deletion Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Cannot delete doctor:\n\n{ex.Message}", "Foreign Key Constraint", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                _presenter.DeleteDoctor(docId);
             }
         }
 
@@ -577,17 +526,7 @@ namespace HospitalManagementSystem.Views
 
             if (res == DialogResult.Yes)
             {
-                bool success = DoctorDataAccess.CleanDummyDoctorsAndSyncRoster();
-                if (success)
-                {
-                    MessageBox.Show("Doldam medical specialists across all 3 seasons synchronized successfully!\n\n18 Doctors available with photos, specialties, and rooms.",
-                        "Roster Synchronized", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    LoadDoctors();
-                }
-                else
-                {
-                    MessageBox.Show("Could not synchronize roster. Please check database connection.", "Sync Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
+                _presenter.SyncRoster();
             }
         }
 

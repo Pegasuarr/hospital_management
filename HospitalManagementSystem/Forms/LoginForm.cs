@@ -2,15 +2,14 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using HospitalManagementSystem.Data;
-using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
-using HospitalManagementSystem.Services;
+using HospitalManagementSystem.Presenters;
 
 namespace HospitalManagementSystem.Forms
 {
-    public class LoginForm : Form
+    public class LoginForm : Form, ILoginView
     {
+        private readonly LoginPresenter _presenter;
         private TextBox txtPassword = null!;
         private ComboBox cmbRole = null!;
         private Label lblError = null!;
@@ -18,8 +17,12 @@ namespace HospitalManagementSystem.Forms
         private Button btnCancel = null!;
         private CheckBox chkShowPassword = null!;
 
+        public string SelectedRole => cmbRole.SelectedItem?.ToString() ?? "Admin";
+        public string Password => txtPassword.Text.Trim();
+
         public LoginForm()
         {
+            _presenter = new LoginPresenter(this);
             InitializeComponent();
         }
 
@@ -297,57 +300,46 @@ namespace HospitalManagementSystem.Forms
             {
                 txtPassword.Clear();
                 txtPassword.Focus();
-                System.Threading.Tasks.Task.Run(() => DoctorDataAccess.EnsureDrRomanticRoster());
+                _presenter.Initialize();
             };
         }
 
         private void BtnLogin_Click(object? sender, EventArgs e)
         {
-            lblError.Text = "Connecting to database...";
-            lblError.ForeColor = UITheme.PrimaryBlue;
-            Refresh();
+            _presenter.AttemptLogin();
+        }
 
-            string role = cmbRole.SelectedItem?.ToString() ?? "Admin";
-            string password = txtPassword.Text.Trim();
+        public void SetStatus(string message, bool isError, bool isConnecting = false)
+        {
+            lblError.Text = message;
+            lblError.ForeColor = isConnecting ? UITheme.PrimaryBlue : (isError ? UITheme.DangerRed : UITheme.SuccessGreen);
+            if (isConnecting) Refresh();
+        }
 
-            if (AuthService.LoginByRole(role, password, out string error))
+        public void NavigateToDashboard()
+        {
+            var mainForm = new MainDashboardForm();
+            mainForm.FormClosed += (s, args) => Close();
+            Hide();
+            mainForm.Show();
+        }
+
+        public void PromptDatabaseSettings(string error)
+        {
+            var res = MessageBox.Show(
+                "Cannot connect to the database:\n\n" +
+                error + "\n\n" +
+                "If you are running PostgreSQL in Docker:\n" +
+                "1. Ensure Docker Desktop is running.\n" +
+                "2. Run 'start_postgres_docker.bat' in the project folder to start the container.\n\n" +
+                "Would you like to open 'Database Connection Settings' to test or change settings?",
+                "Database Connection Notice",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (res == DialogResult.Yes)
             {
-                lblError.Text = "Login successful!";
-                lblError.ForeColor = UITheme.SuccessGreen;
-
-                var mainForm = new MainDashboardForm();
-                mainForm.FormClosed += (s, args) => Close();
-                Hide();
-                mainForm.Show();
-            }
-            else
-            {
-                lblError.Text = error;
-                lblError.ForeColor = UITheme.DangerRed;
-
-                if (error.IndexOf("network-related", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    error.IndexOf("connection", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    error.IndexOf("instance-specific", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    error.IndexOf("failed to connect", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    error.IndexOf("refused", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    error.IndexOf("timeout", StringComparison.OrdinalIgnoreCase) >= 0)
-                {
-                    var res = MessageBox.Show(
-                        "Cannot connect to the database:\n\n" +
-                        error + "\n\n" +
-                        "If you are running PostgreSQL in Docker:\n" +
-                        "1. Ensure Docker Desktop is running.\n" +
-                        "2. Run 'start_postgres_docker.bat' in the project folder to start the container.\n\n" +
-                        "Would you like to open 'Database Connection Settings' to test or change settings?",
-                        "Database Connection Notice",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Warning);
-
-                    if (res == DialogResult.Yes)
-                    {
-                        OpenDatabaseSettings();
-                    }
-                }
+                OpenDatabaseSettings();
             }
         }
 

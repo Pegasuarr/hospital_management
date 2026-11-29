@@ -4,18 +4,16 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
 using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Presenters;
 using HospitalManagementSystem.Services;
 
 namespace HospitalManagementSystem.Views
 {
-    public class MedicalRecordsView : UserControl
+    public class MedicalRecordsView : BaseHospitalView, IMedicalRecordsView
     {
-        private readonly MedicalRecordDataAccess _recordDA = new MedicalRecordDataAccess();
-        private readonly PatientDataAccess _patientDA = new PatientDataAccess();
-        private readonly DoctorDataAccess _doctorDA = new DoctorDataAccess();
+        private readonly MedicalRecordsPresenter _presenter;
 
         // Form fields
         private TextBox txtRecordId = null!;
@@ -38,6 +36,7 @@ namespace HospitalManagementSystem.Views
 
         public MedicalRecordsView()
         {
+            _presenter = new MedicalRecordsPresenter(this);
             InitializeComponent();
         }
 
@@ -262,64 +261,41 @@ namespace HospitalManagementSystem.Views
             Controls.Add(mainLayout);
         }
 
-        public void LoadData()
+        public void LoadData() => _presenter.LoadData();
+
+        public void BindLookups(List<Patient> patients, List<Doctor> doctors)
         {
-            try
-            {
-                _patientsList = _patientDA.GetPatientsList();
-                cmbPatients.DataSource = null;
-                cmbPatients.DisplayMember = "DisplayText";
-                cmbPatients.ValueMember = "PatientID";
-                cmbPatients.DataSource = _patientsList;
+            _patientsList = patients;
+            cmbPatients.DataSource = null;
+            cmbPatients.DisplayMember = "DisplayText";
+            cmbPatients.ValueMember = "PatientID";
+            cmbPatients.DataSource = _patientsList;
 
-                _doctorsList = _doctorDA.GetActiveDoctors();
-                cmbDoctors.DataSource = null;
-                cmbDoctors.DisplayMember = "DisplayText";
-                cmbDoctors.ValueMember = "DoctorID";
-                cmbDoctors.DataSource = _doctorsList;
-
-                DataTable dt = _recordDA.GetAllRecords();
-                dgvRecords.DataSource = dt;
-                lblTotalCount.Text = $"Total: {dt.Rows.Count} records";
-
-                if (dgvRecords.Columns.Contains("PatientID") && dgvRecords.Columns["PatientID"] != null) dgvRecords.Columns["PatientID"]!.Visible = false;
-                if (dgvRecords.Columns.Contains("DoctorID") && dgvRecords.Columns["DoctorID"] != null) dgvRecords.Columns["DoctorID"]!.Visible = false;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error loading medical records: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _doctorsList = doctors;
+            cmbDoctors.DataSource = null;
+            cmbDoctors.DisplayMember = "DisplayText";
+            cmbDoctors.ValueMember = "DoctorID";
+            cmbDoctors.DataSource = _doctorsList;
         }
 
-        private void PerformSearch()
+        public void BindRecords(DataTable dt)
         {
-            try
-            {
-                string kw = txtSearch.Text.Trim();
-                DataTable dt = _recordDA.SearchRecords(kw);
-                dgvRecords.DataSource = dt;
-                lblTotalCount.Text = $"Found: {dt.Rows.Count} records";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Search error: {ex.Message}", "Search Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            dgvRecords.DataSource = dt;
+            lblTotalCount.Text = $"Total: {dt.Rows.Count} records";
+
+            if (dgvRecords.Columns.Contains("PatientID") && dgvRecords.Columns["PatientID"] != null) dgvRecords.Columns["PatientID"]!.Visible = false;
+            if (dgvRecords.Columns.Contains("DoctorID") && dgvRecords.Columns["DoctorID"] != null) dgvRecords.Columns["DoctorID"]!.Visible = false;
         }
+
+        public void ClearRecordForm() => ClearForm();
+
+        private void PerformSearch() => _presenter.Search(txtSearch.Text.Trim());
 
         private void FilterBySelectedPatient()
         {
             if (cmbPatients.SelectedValue == null) return;
             int pid = Convert.ToInt32(cmbPatients.SelectedValue);
-            try
-            {
-                DataTable dt = _recordDA.GetRecordsByPatient(pid);
-                dgvRecords.DataSource = dt;
-                lblTotalCount.Text = $"History: {dt.Rows.Count} records for Patient #{pid}";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"History filter error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.FilterByPatient(pid);
         }
 
         private void DgvRecords_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -382,52 +358,37 @@ namespace HospitalManagementSystem.Views
                 Prescription = txtPrescription.Text.Trim()
             };
 
-            try
+            if (!isNew)
             {
-                if (isNew)
+                if (!int.TryParse(txtRecordId.Text, out int rid))
                 {
-                    int id = _recordDA.AddRecord(rec);
-                    MessageBox.Show($"Medical record #{id} created successfully!", "Record Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ShowWarning("Please select a medical record from the table to update.", "Selection Required");
+                    return;
                 }
-                else
-                {
-                    if (!int.TryParse(txtRecordId.Text, out int rid))
-                    {
-                        MessageBox.Show("Please select a medical record from the table to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                    rec.RecordID = rid;
-                    _recordDA.UpdateRecord(rec);
-                    MessageBox.Show($"Medical record #{rec.RecordID} updated successfully!", "Update Completed", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
+                rec.RecordID = rid;
+            }
 
-                ClearForm();
-                LoadData();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to save medical record: {ex.Message}", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            _presenter.SaveRecord(rec, isNew);
         }
 
         private void PrintMedicalRecord()
         {
             if (!int.TryParse(txtRecordId.Text, out int rid))
             {
-                MessageBox.Show("Please select a medical record to print.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowWarning("Please select a medical record to print.", "Selection Required");
                 return;
             }
 
-            var rec = _recordDA.GetRecordById(rid);
+            var rec = _presenter.GetRecordById(rid);
             if (rec == null)
             {
-                MessageBox.Show("Record not found.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowError("Record not found.");
                 return;
             }
 
             var sb = new StringBuilder();
             sb.AppendLine("=========================================================================");
-            sb.AppendLine("                  HEALTHCARE PLUS MEDICAL CENTER                         ");
+            sb.AppendLine("                DOLDAM HOSPITAL & REGIONAL TRAUMA CENTER                 ");
             sb.AppendLine("                 OFFICIAL MEDICAL VISIT & PRESCRIPTION                   ");
             sb.AppendLine("=========================================================================");
             sb.AppendLine($"RECORD ID:         #{rec.RecordID}");

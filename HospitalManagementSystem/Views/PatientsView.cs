@@ -4,17 +4,16 @@ using System.Data;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-using HospitalManagementSystem.Data;
 using HospitalManagementSystem.DataAccess;
 using HospitalManagementSystem.Helpers;
 using HospitalManagementSystem.Models;
+using HospitalManagementSystem.Presenters;
 
 namespace HospitalManagementSystem.Views
 {
-    public class PatientsView : UserControl
+    public class PatientsView : BaseHospitalView, IPatientsView
     {
-        private readonly PatientDataAccess _patientDA = new PatientDataAccess();
-        private readonly DoctorDataAccess _doctorDA = new DoctorDataAccess();
+        private readonly PatientsPresenter _presenter;
 
         // Mode Navigation Buttons (Options 1 - 5)
         private Button btnTabRegister = null!;
@@ -82,6 +81,7 @@ namespace HospitalManagementSystem.Views
 
         public PatientsView()
         {
+            _presenter = new PatientsPresenter(this);
             InitializeComponent();
         }
 
@@ -268,12 +268,7 @@ namespace HospitalManagementSystem.Views
             var btnReloadRoster = UITheme.CreateSecondaryButton("Sync Doctors", 130, 26, "sync");
             btnReloadRoster.Location = new Point(476, 4);
             btnReloadRoster.Font = UITheme.SmallFont;
-            btnReloadRoster.Click += (s, e) =>
-            {
-                DoctorDataAccess.CleanDummyDoctorsAndSyncRoster();
-                RefreshMonitors();
-                LogToConsole("Doctor roster synchronized with Doldam specialists.");
-            };
+            btnReloadRoster.Click += (s, e) => _presenter.SyncDoctors();
             pnlDoctorBar.Controls.Add(btnReloadRoster);
 
             pnlRightCard.Controls.Add(pnlDoctorBar);
@@ -829,7 +824,7 @@ namespace HospitalManagementSystem.Views
             int age = (int)numRegAge.Value;
             string disease = txtRegDisease.Text.Trim();
 
-            if (_patientDA.RegisterPatient(customId, name, age, disease, out int finalId, out string error))
+            if (_presenter.RegisterPatient(customId, name, age, disease, out int finalId, out string error))
             {
                 LogToConsole($"[Option 1] Patient registered successfully!");
                 LogToConsole($"  -> Patient ID: {finalId}");
@@ -873,7 +868,7 @@ namespace HospitalManagementSystem.Views
 
             string spec = cmbAssignSpec.SelectedItem?.ToString() ?? "General";
 
-            if (_patientDA.AssignDoctor(pid, spec, out string docName, out _, out string message))
+            if (_presenter.AssignDoctor(pid, spec, out string docName, out _, out string message))
             {
                 LogToConsole($"[Option 2] Patient exists in the system");
                 LogToConsole($"  -> Dr. Specialization: {spec}");
@@ -895,13 +890,7 @@ namespace HospitalManagementSystem.Views
             try
             {
                 string spec = cmbAssignSpec.SelectedItem?.ToString() ?? "General";
-                string queryDoc = DatabaseHelper.IsPostgreSql
-                    ? "SELECT FullName, Specialization, RoomNumber, Season, PhotoPath FROM Doctors WHERE LOWER(Specialization) = @Spec AND IsAvailable = TRUE AND IsActive = TRUE ORDER BY DoctorID ASC LIMIT 1"
-                    : "SELECT TOP 1 FullName, Specialization, RoomNumber, Season, PhotoPath FROM Doctors WHERE LOWER(Specialization) = @Spec AND IsAvailable = 1 AND IsActive = 1 ORDER BY DoctorID ASC";
-
-                DataTable dt = DatabaseHelper.ExecuteQuery(
-                    queryDoc,
-                    new[] { new Microsoft.Data.SqlClient.SqlParameter("@Spec", spec.ToLowerInvariant()) });
+                DataTable dt = _presenter.GetTopDoctorForSpecialty(spec);
 
                 if (dt.Rows.Count > 0)
                 {
@@ -963,7 +952,7 @@ namespace HospitalManagementSystem.Views
                 return;
             }
 
-            if (_patientDA.CheckInRoom(pid, rNum, out string message))
+            if (_presenter.CheckInRoom(pid, rNum, out string message))
             {
                 LogToConsole($"[Option 3] Patient exists in the system");
                 LogToConsole($"  -> {message}");
@@ -991,7 +980,7 @@ namespace HospitalManagementSystem.Views
                 return;
             }
 
-            if (_patientDA.CalculateBill(pid, out double totalBill, out string invoice, out string error))
+            if (_presenter.CalculateBill(pid, out double totalBill, out string invoice, out string error))
             {
                 LogToConsole($"[Option 4] {invoice.Replace("\n", "\r\n  -> ")}");
 
@@ -1022,7 +1011,7 @@ namespace HospitalManagementSystem.Views
 
             if (confirm != DialogResult.Yes) return;
 
-            if (_patientDA.DischargePatient(pid, out List<string> steps, out string message))
+            if (_presenter.DischargePatient(pid, out List<string> steps, out string message))
             {
                 LogToConsole($"[Option 5] Patient discharge completed:");
                 foreach (string s in steps)
@@ -1059,33 +1048,30 @@ namespace HospitalManagementSystem.Views
         // ========================================================
         // CASE 6: PATIENT INFORMATION GRID & MONITORS
         // ========================================================
-        public void LoadPatients()
+        public void LoadPatients() => _presenter.RefreshAll();
+
+        public void BindPatients(List<Patient> activePatients, DataTable allPatients, DataTable dtRooms, Dictionary<string, bool> docAvail)
         {
-            try
-            {
-                DoctorDataAccess.EnsureDrRomanticRoster();
-                PatientDataAccess.EnsureRoomsSeeded();
+            _activePatients = activePatients;
 
-                // 1. Refresh active patients for dropdowns
-                _activePatients = _patientDA.GetActivePatientsList();
+            PopulatePatientDropdown(cmbAssignPatient);
+            PopulatePatientDropdown(cmbRoomPatient);
+            PopulatePatientDropdown(cmbBillPatient);
+            PopulatePatientDropdown(cmbDischargePatient);
 
-                PopulatePatientDropdown(cmbAssignPatient);
-                PopulatePatientDropdown(cmbRoomPatient);
-                PopulatePatientDropdown(cmbBillPatient);
-                PopulatePatientDropdown(cmbDischargePatient);
+            dgvPatients.DataSource = allPatients;
+            lblTotalCount.Text = $"Total Patient Count: {allPatients.Rows.Count}";
 
-                // 2. Load Grid
-                DataTable dt = _patientDA.GetAllPatientsInfo();
-                dgvPatients.DataSource = dt;
-                lblTotalCount.Text = $"Total Patient Count: {dt.Rows.Count}";
-
-                RefreshMonitors();
-            }
-            catch (Exception ex)
-            {
-                LogToConsole($"Database Error: {ex.Message}");
-            }
+            BindMonitors(dtRooms, docAvail);
         }
+
+        public void BindSearchResults(DataTable dt)
+        {
+            dgvPatients.DataSource = dt;
+            lblTotalCount.Text = $"Found: {dt.Rows.Count} patients";
+        }
+
+        public void LogOperation(string message) => LogToConsole(message);
 
         private void PopulatePatientDropdown(ComboBox cmb)
         {
@@ -1095,13 +1081,13 @@ namespace HospitalManagementSystem.Views
             cmb.DataSource = new List<Patient>(_activePatients);
         }
 
-        private void RefreshMonitors()
+        private void RefreshMonitors() => _presenter.RefreshAll();
+
+        private void BindMonitors(DataTable dtRooms, Dictionary<string, bool> docAvail)
         {
             try
             {
-                // 1. Rooms 101 - 110 Live Badges
                 pnlRoomsVisual.Controls.Clear();
-                DataTable dtRooms = _patientDA.GetRoomStatuses();
 
                 foreach (DataRow row in dtRooms.Rows)
                 {
@@ -1141,7 +1127,6 @@ namespace HospitalManagementSystem.Views
                     };
                     pnlBadge.Controls.Add(lblRoomSt);
 
-                    // Clicking room automatically switches to Room Check-In
                     int capturedRoom = rNum;
                     pnlBadge.Click += (s, e) => SelectRoomFromMonitor(capturedRoom);
                     lblRoomNum.Click += (s, e) => SelectRoomFromMonitor(capturedRoom);
@@ -1150,8 +1135,6 @@ namespace HospitalManagementSystem.Views
                     pnlRoomsVisual.Controls.Add(pnlBadge);
                 }
 
-                // 2. Doctor Specialty Availability
-                var docAvail = _patientDA.GetDoctorSpecialtyAvailability();
                 UpdateSpecBadge(lblHeartSpecStatus, "Heart", docAvail.GetValueOrDefault("heart"));
                 UpdateSpecBadge(lblLungSpecStatus, "Lung", docAvail.GetValueOrDefault("lung"));
                 UpdateSpecBadge(lblCancerSpecStatus, "Cancer", docAvail.GetValueOrDefault("cancer"));
@@ -1180,18 +1163,9 @@ namespace HospitalManagementSystem.Views
 
         private void PerformSearch()
         {
-            try
-            {
-                string kw = txtSearch.Text.Trim();
-                string status = cmbStatusFilter.SelectedItem?.ToString() ?? "All";
-                DataTable dt = _patientDA.SearchPatients(kw, status);
-                dgvPatients.DataSource = dt;
-                lblTotalCount.Text = $"Found: {dt.Rows.Count} patients";
-            }
-            catch (Exception ex)
-            {
-                LogToConsole($"Search error: {ex.Message}");
-            }
+            string kw = txtSearch.Text.Trim();
+            string status = cmbStatusFilter.SelectedItem?.ToString() ?? "All";
+            _presenter.Search(kw, status);
         }
 
         private void DgvPatients_CellClick(object? sender, DataGridViewCellEventArgs e)

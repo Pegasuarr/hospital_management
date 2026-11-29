@@ -5,12 +5,14 @@ using System.Text;
 using System.Windows.Forms;
 using HospitalManagementSystem.Data;
 using HospitalManagementSystem.Helpers;
+using HospitalManagementSystem.Presenters;
 using HospitalManagementSystem.Services;
 
 namespace HospitalManagementSystem.Views
 {
-    public class ReportsView : UserControl
+    public class ReportsView : BaseHospitalView, IReportsView
     {
+        private readonly ReportsPresenter _presenter;
         private ComboBox cmbReportType = null!;
         private DateTimePicker dtpFromDate = null!;
         private DateTimePicker dtpToDate = null!;
@@ -20,6 +22,7 @@ namespace HospitalManagementSystem.Views
 
         public ReportsView()
         {
+            _presenter = new ReportsPresenter(this);
             InitializeComponent();
         }
 
@@ -209,15 +212,23 @@ namespace HospitalManagementSystem.Views
                         break;
                 }
 
-                _currentReportTable = DatabaseHelper.ExecuteQuery(query);
-                dgvReportResults.DataSource = _currentReportTable;
-                lblReportSummary.Text = $"Report Generated: {reportType} | Records: {_currentReportTable.Rows.Count} | Date Range: {from:yyyy-MM-dd} to {to:yyyy-MM-dd}";
-                lblReportSummary.ForeColor = UITheme.PrimaryBlue;
+                _presenter.RunReport(query, reportType);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to generate report: {ex.Message}", "Report Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowError($"Failed to generate report: {ex.Message}", "Report Error");
             }
+        }
+
+        public void BindReport(DataTable table, string summaryText)
+        {
+            string reportType = cmbReportType.SelectedItem?.ToString() ?? "Report";
+            DateTime from = dtpFromDate.Value.Date;
+            DateTime to = dtpToDate.Value.Date.AddDays(1).AddSeconds(-1);
+            _currentReportTable = table;
+            dgvReportResults.DataSource = _currentReportTable;
+            lblReportSummary.Text = $"Report Generated: {reportType} | Records: {_currentReportTable.Rows.Count} | Date Range: {from:yyyy-MM-dd} to {to:yyyy-MM-dd}";
+            lblReportSummary.ForeColor = UITheme.PrimaryBlue;
         }
 
         private void ExportReport()
