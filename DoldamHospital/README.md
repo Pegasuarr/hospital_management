@@ -12,7 +12,7 @@ A C# WinForms (.NET 8, Windows) Hospital Management System backed by PostgreSQL 
 - `MainForm.cs` — Main window with green header and left navigation sidebar
 - `Pages.cs` — Home, ADD Room, ADD Doctor, ADD Patient (3 tabs), Bill, Payment, and Admin / Reports pages
 - `docker-compose.yml` — PostgreSQL 16 service (`doldam_postgres`)
-- `db/init.sql` — Schema, `pgcrypto` extension, and default `admin` / `admin123` seed user
+- `db/init.sql` — Schema, `pgcrypto` extension, and default `admin` / `doldam` seed user
 
 ## Prerequisites
 
@@ -34,13 +34,13 @@ A C# WinForms (.NET 8, Windows) Hospital Management System backed by PostgreSQL 
 
 3. Sign in with the seeded credentials:
    - **Username:** `admin`
-   - **Password:** `admin123`
+   - **Password:** `doldam`
 
 ## Optional Configuration
 
 Override the default connection string using the `DOLDAM_DB` environment variable:
 
 ```powershell
-$env:DOLDAM_DB="Host=localhost;Port=5434;Database=doldam_hospital;Username=doldam;Password=doldam_pass"
+$env:DOLDAM_DB="Host=localhost;Port=5434;Database=admin;Username=doldam;Password=admin"
 dotnet run
 ```
