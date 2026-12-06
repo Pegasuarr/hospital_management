@@ -1,0 +1,88 @@
+using System.Data;
+using Npgsql;
+
+namespace DoldamHospital;
+
+public static class Db
+{
+    private const string DefaultConnectionString =
+        "Host=localhost;Port=5434;Database=doldam_hospital;Username=doldam;Password=doldam_pass";
+
+    public static string ConnectionString =>
+        Environment.GetEnvironmentVariable("DOLDAM_DB") is { Length: > 0 } env
+            ? env
+            : DefaultConnectionString;
+
+    public static NpgsqlConnection OpenConnection()
+    {
+        var conn = new NpgsqlConnection(ConnectionString);
+        conn.Open();
+        return conn;
+    }
+
+    public static DataTable Query(string sql, params (string name, object? value)[] parameters)
+    {
+        using var conn = OpenConnection();
+        using var cmd = CreateCommand(conn, null, sql, parameters);
+        using var reader = cmd.ExecuteReader();
+        var table = new DataTable();
+        table.Load(reader);
+        return table;
+    }
+
+    public static int Exec(string sql, params (string name, object? value)[] parameters)
+    {
+        using var conn = OpenConnection();
+        using var cmd = CreateCommand(conn, null, sql, parameters);
+        return cmd.ExecuteNonQuery();
+    }
+
+    public static object? Scalar(string sql, params (string name, object? value)[] parameters)
+    {
+        using var conn = OpenConnection();
+        using var cmd = CreateCommand(conn, null, sql, parameters);
+        var result = cmd.ExecuteScalar();
+        return result is DBNull ? null : result;
+    }
+
+    public static void ExecTransaction(Action<NpgsqlConnection, NpgsqlTransaction> work)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            work(conn, tx);
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+
+    public static int Exec(
+        NpgsqlConnection conn,
+        NpgsqlTransaction tx,
+        string sql,
+        params (string name, object? value)[] parameters)
+    {
+        using var cmd = CreateCommand(conn, tx, sql, parameters);
+        return cmd.ExecuteNonQuery();
+    }
+
+    private static NpgsqlCommand CreateCommand(
+        NpgsqlConnection conn,
+        NpgsqlTransaction? tx,
+        string sql,
+        (string name, object? value)[] parameters)
+    {
+        var cmd = new NpgsqlCommand(sql, conn, tx);
+        foreach (var (name, value) in parameters)
+        {
+            var paramName = name.StartsWith('@') ? name : "@" + name;
+            cmd.Parameters.AddWithValue(paramName, value ?? DBNull.Value);
+        }
+        return cmd;
+    }
+}
