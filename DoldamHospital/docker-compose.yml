@@ -3,7 +3,7 @@ services:
     image: postgres:16
     container_name: doldam_postgres
     environment:
-      POSTGRES_DB: doldam_hospital
+      POSTGRES_DB: admin
       POSTGRES_USER: doldam
       POSTGRES_PASSWORD: admin
     ports:
@@ -13,5 +13,20 @@ services:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     restart: unless-stopped
 
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: doldam_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@doldam.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5052:80"
+    depends_on:
+      - postgres
+    volumes:
+      - doldam_pgadmin_data:/var/lib/pgadmin
+    restart: unless-stopped
+
 volumes:
   doldam_pgdata:
+  doldam_pgadmin_data:
