@@ -357,7 +357,6 @@ public sealed class AddPatientPage : BasePage
     private readonly TextBox _txtPincode;
 
     // Tab 1: Right group (Patient Admit Detail)
-    private readonly TextBox _txtReferBy;
     private readonly TextBox _txtDisease;
     private readonly ComboBox _cboDoctor;
     private readonly ComboBox _cboRoom;
@@ -422,7 +421,6 @@ public sealed class AddPatientPage : BasePage
         grpAdmit.Dock = DockStyle.Fill;
         grpAdmit.Margin = new Padding(10, 0, 0, 0);
 
-        _txtReferBy = UI.MakeTextBox(240);
         _txtDisease = UI.MakeTextBox(240);
         _cboDoctor = UI.MakeComboBox(240);
         _cboRoom = UI.MakeComboBox(240);
@@ -436,11 +434,10 @@ public sealed class AddPatientPage : BasePage
             }
         };
 
-        AddFormRow(grpAdmit, "Refer By:", _txtReferBy, 26);
-        AddFormRow(grpAdmit, "Disease:", _txtDisease, 66);
-        AddFormRow(grpAdmit, "Doctor:", _cboDoctor, 106);
-        AddFormRow(grpAdmit, "Room (Avail):", _cboRoom, 146);
-        AddFormRow(grpAdmit, "Est. Bill:", _txtEstBill, 186);
+        AddFormRow(grpAdmit, "Disease:", _txtDisease, 26);
+        AddFormRow(grpAdmit, "Doctor:", _cboDoctor, 66);
+        AddFormRow(grpAdmit, "Room (Avail):", _cboRoom, 106);
+        AddFormRow(grpAdmit, "Est. Bill:", _txtEstBill, 146);
 
         split.Controls.Add(grpPatient, 0, 0);
         split.Controls.Add(grpAdmit, 1, 0);
@@ -641,7 +638,6 @@ public sealed class AddPatientPage : BasePage
         var address = _txtAddress.Text.Trim();
         var city = _txtCity.Text.Trim();
         var pincode = _txtPincode.Text.Trim();
-        var referBy = _txtReferBy.Text.Trim();
         var disease = _txtDisease.Text.Trim();
 
         if (string.IsNullOrWhiteSpace(name))
@@ -692,9 +688,9 @@ public sealed class AddPatientPage : BasePage
             {
                 Db.Exec(conn, tx,
                     @"INSERT INTO patients
-                      (name, gender, age, mobile, address, city, pincode, refer_by, disease, doctor_id, room_id, est_bill)
+                      (name, gender, age, mobile, address, city, pincode, disease, doctor_id, room_id, est_bill)
                       VALUES
-                      (@name, @gender, @age, @mobile, @address, @city, @pincode, @refer_by, @disease, @doctor_id, @room_id, @est_bill)",
+                      (@name, @gender, @age, @mobile, @address, @city, @pincode, @disease, @doctor_id, @room_id, @est_bill)",
                     ("name", name),
                     ("gender", gender),
                     ("age", age),
@@ -702,7 +698,6 @@ public sealed class AddPatientPage : BasePage
                     ("address", address),
                     ("city", city),
                     ("pincode", pincode),
-                    ("refer_by", referBy),
                     ("disease", disease),
                     ("doctor_id", doctor.Id),
                     ("room_id", room.Id),
@@ -770,7 +765,6 @@ public sealed class AddPatientPage : BasePage
         _txtAddress.Clear();
         _txtCity.Clear();
         _txtPincode.Clear();
-        _txtReferBy.Clear();
         _txtDisease.Clear();
         _txtName.Focus();
     }
