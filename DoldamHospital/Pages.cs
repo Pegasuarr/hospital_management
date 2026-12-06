@@ -15,9 +15,9 @@ public abstract class BasePage : UserControl
     public abstract void LoadData();
 }
 
-// ============================================================================
+
 // 1. HOME PAGE
-// ============================================================================
+
 public sealed class HomePage : BasePage
 {
     private readonly Label _lblPatients;
@@ -97,9 +97,9 @@ public sealed class HomePage : BasePage
     }
 }
 
-// ============================================================================
+
 // 2. ADD ROOM PAGE
-// ============================================================================
+
 public sealed class AddRoomPage : BasePage
 {
     private readonly TextBox _txtRoomNo;
@@ -216,9 +216,9 @@ public sealed class AddRoomPage : BasePage
     }
 }
 
-// ============================================================================
+
 // 3. ADD DOCTOR PAGE
-// ============================================================================
+
 public sealed class AddDoctorPage : BasePage
 {
     private readonly TextBox _txtName;
@@ -339,9 +339,9 @@ public sealed class AddDoctorPage : BasePage
     }
 }
 
-// ============================================================================
+
 // 4. ADD PATIENT PAGE (3-TAB)
-// ============================================================================
+
 public sealed class AddPatientPage : BasePage
 {
     private readonly TabControl _tabs;
@@ -926,9 +926,9 @@ public sealed class BillPage : BasePage
     }
 }
 
-// ============================================================================
+
 // 6. PAYMENT PAGE
-// ============================================================================
+
 public sealed class PaymentPage : BasePage
 {
     private readonly ComboBox _cboPatient;
@@ -1111,9 +1111,9 @@ public sealed class PaymentPage : BasePage
     }
 }
 
-// ============================================================================
+
 // 7. ADMIN / REPORTS PAGE
-// ============================================================================
+
 public sealed class AdminReportsPage : BasePage
 {
     private readonly DataGridView _grid;
