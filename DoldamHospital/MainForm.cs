@@ -93,7 +93,7 @@ public sealed class MainForm : Form
             ("ADD Patient", () => ShowPage(_addPatientPage), false),
             ("Bill", () => ShowPage(_billPage), false),
             ("Payment", () => ShowPage(_paymentPage), false),
-            ("Admin / Reports", () => ShowPage(_adminReportsPage), false),
+            ("Report", () => ShowPage(_adminReportsPage), false),
             ("Log Out", HandleLogout, false),
             ("EXIT", HandleExit, true)
         };

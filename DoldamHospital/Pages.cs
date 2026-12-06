@@ -54,22 +54,6 @@ public sealed class HomePage : BasePage
         cards.Controls.Add(UI.MakeKpiCard("Total Billed", out _lblTotalBilled, ColorTranslator.FromHtml("#D97706")));
         cards.Controls.Add(UI.MakeKpiCard("Total Paid", out _lblTotalPaid, ColorTranslator.FromHtml("#16A34A")));
 
-        var infoBox = UI.MakeGroupBox("Welcome to Doldam Hospital Management System");
-        infoBox.Dock = DockStyle.Top;
-        infoBox.Height = 120;
-
-        var lblInfo = new Label
-        {
-            Text = "Use the left navigation bar to manage Rooms, Doctors, Patient Admissions, Billing, Payments, and Admin Reports.\n" +
-                   "All dashboard counters above update live from PostgreSQL.",
-            Font = UI.FontRegular,
-            ForeColor = UI.TextMuted,
-            Dock = DockStyle.Fill,
-            Padding = new Padding(4, 8, 4, 4)
-        };
-        infoBox.Controls.Add(lblInfo);
-
-        Controls.Add(infoBox);
         Controls.Add(cards);
         Controls.Add(topBar);
     }
@@ -105,7 +89,9 @@ public sealed class AddRoomPage : BasePage
     private readonly TextBox _txtRoomNo;
     private readonly ComboBox _cboType;
     private readonly TextBox _txtPrice;
+    private readonly Button _btnSave;
     private readonly DataGridView _grid;
+    private int? _editingId;
 
     public AddRoomPage()
     {
@@ -133,18 +119,19 @@ public sealed class AddRoomPage : BasePage
         _txtPrice = UI.MakeTextBox(150);
         _txtPrice.Location = new Point(396, 58);
 
-        var btnSave = UI.MakeButton("Add Room", UI.Primary, 120, 34);
-        btnSave.Location = new Point(568, 53);
-        btnSave.Click += OnSaveClick;
+        _btnSave = UI.MakeButton("Add Room", UI.Primary, 130, 34);
+        _btnSave.Location = new Point(568, 53);
+        _btnSave.Click += OnSaveClick;
 
         var btnClear = UI.MakeSecondaryButton("Clear", 95, 34);
-        btnClear.Location = new Point(698, 53);
+        btnClear.Location = new Point(708, 53);
         btnClear.Click += (_, _) => ClearForm();
 
-        formBox.Controls.AddRange([lblNo, _txtRoomNo, lblType, _cboType, lblPrice, _txtPrice, btnSave, btnClear]);
+        formBox.Controls.AddRange([lblNo, _txtRoomNo, lblType, _cboType, lblPrice, _txtPrice, _btnSave, btnClear]);
 
         var gridPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0) };
         _grid = UI.MakeGrid();
+        _grid.CellClick += OnGridCellClick;
         gridPanel.Controls.Add(_grid);
 
         Controls.Add(gridPanel);
@@ -191,24 +178,55 @@ public sealed class AddRoomPage : BasePage
 
         try
         {
-            Db.Exec(
-                "INSERT INTO rooms (room_no, room_type, price, is_available) VALUES (@no, @type, @price, TRUE)",
-                ("no", roomNo),
-                ("type", roomType),
-                ("price", price));
+            if (_editingId.HasValue)
+            {
+                Db.Exec(
+                    "UPDATE rooms SET room_no = @no, room_type = @type, price = @price WHERE id = @id",
+                    ("no", roomNo),
+                    ("type", roomType),
+                    ("price", price),
+                    ("id", _editingId.Value));
 
-            UI.ShowInfo($"Room '{roomNo}' added successfully.");
+                UI.ShowInfo($"Room '{roomNo}' updated successfully.");
+            }
+            else
+            {
+                Db.Exec(
+                    "INSERT INTO rooms (room_no, room_type, price, is_available) VALUES (@no, @type, @price, TRUE)",
+                    ("no", roomNo),
+                    ("type", roomType),
+                    ("price", price));
+
+                UI.ShowInfo($"Room '{roomNo}' added successfully.");
+            }
+
             ClearForm();
             LoadData();
         }
         catch (Exception ex)
         {
-            UI.ShowError("Could not add room (Room No may already exist).", ex);
+            UI.ShowError("Could not save room (Room No may already exist).", ex);
         }
+    }
+
+    private void OnGridCellClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || _grid.CurrentRow is null) return;
+
+        _editingId = Convert.ToInt32(_grid.CurrentRow.Cells["ID"].Value);
+        _txtRoomNo.Text = _grid.CurrentRow.Cells["Room No"].Value?.ToString() ?? string.Empty;
+        var type = _grid.CurrentRow.Cells["Type"].Value?.ToString() ?? "General";
+        var idx = _cboType.Items.IndexOf(type);
+        _cboType.SelectedIndex = idx >= 0 ? idx : 0;
+        _txtPrice.Text = Convert.ToDecimal(_grid.CurrentRow.Cells["Price / Day"].Value)
+            .ToString("0.00", CultureInfo.InvariantCulture);
+        _btnSave.Text = "Update Room";
     }
 
     private void ClearForm()
     {
+        _editingId = null;
+        _btnSave.Text = "Add Room";
         _txtRoomNo.Clear();
         _cboType.SelectedIndex = 0;
         _txtPrice.Clear();
@@ -224,7 +242,9 @@ public sealed class AddDoctorPage : BasePage
     private readonly TextBox _txtName;
     private readonly TextBox _txtSpecialty;
     private readonly TextBox _txtMobile;
+    private readonly Button _btnSave;
     private readonly DataGridView _grid;
+    private int? _editingId;
 
     public AddDoctorPage()
     {
@@ -250,18 +270,19 @@ public sealed class AddDoctorPage : BasePage
         _txtMobile = UI.MakeTextBox(160);
         _txtMobile.Location = new Point(458, 58);
 
-        var btnSave = UI.MakeButton("Add Doctor", UI.Primary, 120, 34);
-        btnSave.Location = new Point(636, 53);
-        btnSave.Click += OnSaveClick;
+        _btnSave = UI.MakeButton("Add Doctor", UI.Primary, 130, 34);
+        _btnSave.Location = new Point(636, 53);
+        _btnSave.Click += OnSaveClick;
 
         var btnClear = UI.MakeSecondaryButton("Clear", 95, 34);
-        btnClear.Location = new Point(766, 53);
+        btnClear.Location = new Point(776, 53);
         btnClear.Click += (_, _) => ClearForm();
 
-        formBox.Controls.AddRange([lblName, _txtName, lblSpec, _txtSpecialty, lblMobile, _txtMobile, btnSave, btnClear]);
+        formBox.Controls.AddRange([lblName, _txtName, lblSpec, _txtSpecialty, lblMobile, _txtMobile, _btnSave, btnClear]);
 
         var gridPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 12, 0, 0) };
         _grid = UI.MakeGrid();
+        _grid.CellClick += OnGridCellClick;
         gridPanel.Controls.Add(_grid);
 
         Controls.Add(gridPanel);
@@ -314,24 +335,52 @@ public sealed class AddDoctorPage : BasePage
 
         try
         {
-            Db.Exec(
-                "INSERT INTO doctors (name, specialty, mobile) VALUES (@name, @spec, @mobile)",
-                ("name", name),
-                ("spec", specialty),
-                ("mobile", mobile));
+            if (_editingId.HasValue)
+            {
+                Db.Exec(
+                    "UPDATE doctors SET name = @name, specialty = @spec, mobile = @mobile WHERE id = @id",
+                    ("name", name),
+                    ("spec", specialty),
+                    ("mobile", mobile),
+                    ("id", _editingId.Value));
 
-            UI.ShowInfo($"Doctor '{name}' added successfully.");
+                UI.ShowInfo($"Doctor '{name}' updated successfully.");
+            }
+            else
+            {
+                Db.Exec(
+                    "INSERT INTO doctors (name, specialty, mobile) VALUES (@name, @spec, @mobile)",
+                    ("name", name),
+                    ("spec", specialty),
+                    ("mobile", mobile));
+
+                UI.ShowInfo($"Doctor '{name}' added successfully.");
+            }
+
             ClearForm();
             LoadData();
         }
         catch (Exception ex)
         {
-            UI.ShowError("Failed to add doctor.", ex);
+            UI.ShowError("Failed to save doctor.", ex);
         }
+    }
+
+    private void OnGridCellClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || _grid.CurrentRow is null) return;
+
+        _editingId = Convert.ToInt32(_grid.CurrentRow.Cells["ID"].Value);
+        _txtName.Text = _grid.CurrentRow.Cells["Name"].Value?.ToString() ?? string.Empty;
+        _txtSpecialty.Text = _grid.CurrentRow.Cells["Specialty"].Value?.ToString() ?? string.Empty;
+        _txtMobile.Text = _grid.CurrentRow.Cells["Mobile"].Value?.ToString() ?? string.Empty;
+        _btnSave.Text = "Update Doctor";
     }
 
     private void ClearForm()
     {
+        _editingId = null;
+        _btnSave.Text = "Add Doctor";
         _txtName.Clear();
         _txtSpecialty.Clear();
         _txtMobile.Clear();
@@ -352,15 +401,15 @@ public sealed class AddPatientPage : BasePage
     private readonly RadioButton _rbFemale;
     private readonly TextBox _txtAge;
     private readonly TextBox _txtMobile;
-    private readonly TextBox _txtAddress;
-    private readonly TextBox _txtCity;
-    private readonly TextBox _txtPincode;
 
     // Tab 1: Right group (Patient Admit Detail)
     private readonly TextBox _txtDisease;
     private readonly ComboBox _cboDoctor;
     private readonly ComboBox _cboRoom;
     private readonly TextBox _txtEstBill;
+    private readonly Button _btnAdmit;
+    private int? _editingPatientId;
+    private int? _editingOldRoomId;
 
     // Tab 2: Patient Reports
     private readonly TextBox _txtSearch;
@@ -386,7 +435,7 @@ public sealed class AddPatientPage : BasePage
         var split = new TableLayoutPanel
         {
             Dock = DockStyle.Top,
-            Height = 370,
+            Height = 250,
             ColumnCount = 2,
             RowCount = 1
         };
@@ -400,22 +449,36 @@ public sealed class AddPatientPage : BasePage
         _txtName = UI.MakeTextBox(260);
         _rbMale = new RadioButton { Text = "Male", Font = UI.FontRegular, Checked = true, AutoSize = true };
         _rbFemale = new RadioButton { Text = "Female", Font = UI.FontRegular, AutoSize = true };
-        _txtAge = UI.MakeTextBox(120);
-        _txtMobile = UI.MakeTextBox(200);
-        _txtAddress = UI.MakeTextBox(260);
-        _txtCity = UI.MakeTextBox(200);
-        _txtPincode = UI.MakeTextBox(140);
+        _txtAge = UI.MakeTextBox(90);
+        _txtMobile = UI.MakeTextBox(160);
 
-        var genderPanel = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0) };
+        var genderPanel = new FlowLayoutPanel
+        {
+            Size = new Size(200, 28),
+            WrapContents = false,
+            Margin = new Padding(0)
+        };
         genderPanel.Controls.AddRange([_rbMale, _rbFemale]);
 
         AddFormRow(grpPatient, "Full Name:", _txtName, 26);
-        AddFormRow(grpPatient, "Gender:", genderPanel, 66);
-        AddFormRow(grpPatient, "Age:", _txtAge, 106);
-        AddFormRow(grpPatient, "Mobile:", _txtMobile, 146);
-        AddFormRow(grpPatient, "Address:", _txtAddress, 186);
-        AddFormRow(grpPatient, "City:", _txtCity, 226);
-        AddFormRow(grpPatient, "Pincode:", _txtPincode, 266);
+        AddFormRow(grpPatient, "Gender:", genderPanel, 64);
+
+        var grpAgeMobile = UI.MakeGroupBox("Age & Mobile Phone");
+        grpAgeMobile.Location = new Point(16, 102);
+        grpAgeMobile.Size = new Size(400, 104);
+
+        var lblAge = UI.MakeLabel("Age:", true);
+        lblAge.Location = new Point(14, 28);
+        _txtAge.Location = new Point(136, 25);
+
+        var lblMobile = UI.MakeLabel("Mobile Phone:", true);
+        lblMobile.Location = new Point(14, 64);
+        _txtMobile.Location = new Point(136, 61);
+
+        grpAgeMobile.Controls.AddRange([_txtAge, _txtMobile, lblAge, lblMobile]);
+        _txtAge.BringToFront();
+        _txtMobile.BringToFront();
+        grpPatient.Controls.Add(grpAgeMobile);
 
         var grpAdmit = UI.MakeGroupBox("Patient Admit Detail");
         grpAdmit.Dock = DockStyle.Fill;
@@ -448,13 +511,13 @@ public sealed class AddPatientPage : BasePage
             Height = 54,
             Padding = new Padding(0, 12, 0, 0)
         };
-        var btnAdmit = UI.MakeButton("Admit Patient", UI.Primary, 150, 38);
-        btnAdmit.Click += OnAdmitClick;
+        _btnAdmit = UI.MakeButton("Admit Patient", UI.Primary, 150, 38);
+        _btnAdmit.Click += OnAdmitClick;
 
         var btnClear = UI.MakeSecondaryButton("Clear Form", 120, 38);
         btnClear.Click += (_, _) => ClearPatientForm();
 
-        actionBar.Controls.AddRange([btnAdmit, btnClear]);
+        actionBar.Controls.AddRange([_btnAdmit, btnClear]);
 
         tabAdd.Controls.Add(actionBar);
         tabAdd.Controls.Add(split);
@@ -478,10 +541,13 @@ public sealed class AddPatientPage : BasePage
             _txtSearch.Clear();
             LoadReports();
         };
+        var btnEditPatient = UI.MakeButton("Edit Selected", UI.PrimaryDark, 130, 32);
+        btnEditPatient.Click += (_, _) => LoadSelectedPatientForEdit();
 
-        searchBar.Controls.AddRange([lblSearch, _txtSearch, btnSearch, btnReset]);
+        searchBar.Controls.AddRange([lblSearch, _txtSearch, btnSearch, btnReset, btnEditPatient]);
 
         _gridReports = UI.MakeGrid();
+        _gridReports.CellDoubleClick += (_, _) => LoadSelectedPatientForEdit();
         var reportsGridWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 8, 0, 0) };
         reportsGridWrap.Controls.Add(_gridReports);
 
@@ -536,7 +602,7 @@ public sealed class AddPatientPage : BasePage
         LoadDeleteGrid();
     }
 
-    private void LoadCombos()
+    private void LoadCombos(int? includeRoomId = null)
     {
         try
         {
@@ -551,7 +617,18 @@ public sealed class AddPatientPage : BasePage
             if (_cboDoctor.Items.Count > 0) _cboDoctor.SelectedIndex = 0;
 
             _cboRoom.Items.Clear();
-            var rooms = Db.Query("SELECT id, room_no, room_type, price FROM rooms WHERE is_available = TRUE ORDER BY room_no");
+            var rooms = includeRoomId.HasValue
+                ? Db.Query(
+                    @"SELECT id, room_no, room_type, price
+                      FROM rooms
+                      WHERE is_available = TRUE OR id = @inc_id
+                      ORDER BY room_no",
+                    ("inc_id", includeRoomId.Value))
+                : Db.Query(
+                    @"SELECT id, room_no, room_type, price
+                      FROM rooms
+                      WHERE is_available = TRUE
+                      ORDER BY room_no");
             foreach (DataRow row in rooms.Rows)
             {
                 var price = Convert.ToDecimal(row["price"]);
@@ -572,6 +649,69 @@ public sealed class AddPatientPage : BasePage
         catch (Exception ex)
         {
             UI.ShowError("Failed to load doctors or available rooms.", ex);
+        }
+    }
+
+    private void LoadSelectedPatientForEdit()
+    {
+        if (_gridReports.CurrentRow is null)
+        {
+            UI.ShowWarning("Please select a patient row to edit.");
+            return;
+        }
+
+        try
+        {
+            var patientId = Convert.ToInt32(_gridReports.CurrentRow.Cells["ID"].Value);
+            var dt = Db.Query("SELECT * FROM patients WHERE id = @id", ("id", patientId));
+            if (dt.Rows.Count == 0) return;
+
+            var row = dt.Rows[0];
+            _editingPatientId = patientId;
+            _editingOldRoomId = row["room_id"] is DBNull ? null : Convert.ToInt32(row["room_id"]);
+
+            LoadCombos(_editingOldRoomId);
+
+            _txtName.Text = row["name"]?.ToString() ?? string.Empty;
+            var gender = row["gender"]?.ToString() ?? "Male";
+            _rbMale.Checked = string.Equals(gender, "Male", StringComparison.OrdinalIgnoreCase);
+            _rbFemale.Checked = !_rbMale.Checked;
+            _txtAge.Text = row["age"]?.ToString() ?? string.Empty;
+            _txtMobile.Text = row["mobile"]?.ToString() ?? string.Empty;
+            _txtDisease.Text = row["disease"]?.ToString() ?? string.Empty;
+
+            if (row["doctor_id"] is not DBNull)
+            {
+                var docId = Convert.ToInt32(row["doctor_id"]);
+                for (int i = 0; i < _cboDoctor.Items.Count; i++)
+                {
+                    if (_cboDoctor.Items[i] is ComboItem c && c.Id == docId)
+                    {
+                        _cboDoctor.SelectedIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            if (_editingOldRoomId.HasValue)
+            {
+                for (int i = 0; i < _cboRoom.Items.Count; i++)
+                {
+                    if (_cboRoom.Items[i] is ComboItem c && c.Id == _editingOldRoomId.Value)
+                    {
+                        _cboRoom.SelectedIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            _txtEstBill.Text = Convert.ToDecimal(row["est_bill"]).ToString("0.00", CultureInfo.InvariantCulture);
+            _btnAdmit.Text = "Update Patient";
+            _tabs.SelectedIndex = 0;
+        }
+        catch (Exception ex)
+        {
+            UI.ShowError("Failed to load patient for editing.", ex);
         }
     }
 
@@ -635,9 +775,6 @@ public sealed class AddPatientPage : BasePage
         var name = _txtName.Text.Trim();
         var gender = _rbMale.Checked ? "Male" : "Female";
         var mobile = _txtMobile.Text.Trim();
-        var address = _txtAddress.Text.Trim();
-        var city = _txtCity.Text.Trim();
-        var pincode = _txtPincode.Text.Trim();
         var disease = _txtDisease.Text.Trim();
 
         if (string.IsNullOrWhiteSpace(name))
@@ -684,37 +821,79 @@ public sealed class AddPatientPage : BasePage
 
         try
         {
-            Db.ExecTransaction((conn, tx) =>
+            if (_editingPatientId.HasValue)
             {
-                Db.Exec(conn, tx,
-                    @"INSERT INTO patients
-                      (name, gender, age, mobile, address, city, pincode, disease, doctor_id, room_id, est_bill)
-                      VALUES
-                      (@name, @gender, @age, @mobile, @address, @city, @pincode, @disease, @doctor_id, @room_id, @est_bill)",
-                    ("name", name),
-                    ("gender", gender),
-                    ("age", age),
-                    ("mobile", mobile),
-                    ("address", address),
-                    ("city", city),
-                    ("pincode", pincode),
-                    ("disease", disease),
-                    ("doctor_id", doctor.Id),
-                    ("room_id", room.Id),
-                    ("est_bill", estBill));
+                Db.ExecTransaction((conn, tx) =>
+                {
+                    Db.Exec(conn, tx,
+                        @"UPDATE patients
+                          SET name = @name,
+                              gender = @gender,
+                              age = @age,
+                              mobile = @mobile,
+                              disease = @disease,
+                              doctor_id = @doctor_id,
+                              room_id = @room_id,
+                              est_bill = @est_bill
+                          WHERE id = @id",
+                        ("id", _editingPatientId.Value),
+                        ("name", name),
+                        ("gender", gender),
+                        ("age", age),
+                        ("mobile", mobile),
+                        ("disease", disease),
+                        ("doctor_id", doctor.Id),
+                        ("room_id", room.Id),
+                        ("est_bill", estBill));
 
-                Db.Exec(conn, tx,
-                    "UPDATE rooms SET is_available = FALSE WHERE id = @room_id",
-                    ("room_id", room.Id));
-            });
+                    if (_editingOldRoomId != room.Id)
+                    {
+                        if (_editingOldRoomId.HasValue)
+                        {
+                            Db.Exec(conn, tx,
+                                "UPDATE rooms SET is_available = TRUE WHERE id = @old_room",
+                                ("old_room", _editingOldRoomId.Value));
+                        }
+                        Db.Exec(conn, tx,
+                            "UPDATE rooms SET is_available = FALSE WHERE id = @room_id",
+                            ("room_id", room.Id));
+                    }
+                });
 
-            UI.ShowInfo($"Patient '{name}' admitted and room marked occupied.");
+                UI.ShowInfo($"Patient '{name}' updated successfully.");
+            }
+            else
+            {
+                Db.ExecTransaction((conn, tx) =>
+                {
+                    Db.Exec(conn, tx,
+                        @"INSERT INTO patients
+                          (name, gender, age, mobile, disease, doctor_id, room_id, est_bill)
+                          VALUES
+                          (@name, @gender, @age, @mobile, @disease, @doctor_id, @room_id, @est_bill)",
+                        ("name", name),
+                        ("gender", gender),
+                        ("age", age),
+                        ("mobile", mobile),
+                        ("disease", disease),
+                        ("doctor_id", doctor.Id),
+                        ("room_id", room.Id),
+                        ("est_bill", estBill));
+
+                    Db.Exec(conn, tx,
+                        "UPDATE rooms SET is_available = FALSE WHERE id = @room_id",
+                        ("room_id", room.Id));
+                });
+
+                UI.ShowInfo($"Patient '{name}' admitted and room marked occupied.");
+            }
+
             ClearPatientForm();
             LoadData();
         }
         catch (Exception ex)
         {
-            UI.ShowError("Failed to admit patient.", ex);
+            UI.ShowError("Failed to save patient.", ex);
         }
     }
 
@@ -758,21 +937,22 @@ public sealed class AddPatientPage : BasePage
 
     private void ClearPatientForm()
     {
+        _editingPatientId = null;
+        _editingOldRoomId = null;
+        _btnAdmit.Text = "Admit Patient";
         _txtName.Clear();
         _rbMale.Checked = true;
         _txtAge.Clear();
         _txtMobile.Clear();
-        _txtAddress.Clear();
-        _txtCity.Clear();
-        _txtPincode.Clear();
         _txtDisease.Clear();
+        LoadCombos();
         _txtName.Focus();
     }
 }
 
-// ============================================================================
+
 // 5. BILL PAGE
-// ============================================================================
+
 public sealed class BillPage : BasePage
 {
     private readonly ComboBox _cboPatient;
@@ -1106,7 +1286,7 @@ public sealed class PaymentPage : BasePage
 }
 
 
-// 7. ADMIN / REPORTS PAGE
+// 7.  REPORTS PAGE
 
 public sealed class AdminReportsPage : BasePage
 {
@@ -1115,7 +1295,7 @@ public sealed class AdminReportsPage : BasePage
     public AdminReportsPage()
     {
         var topBar = new Panel { Dock = DockStyle.Top, Height = 46 };
-        var title = UI.MakeTitle("Admin / Financial Reports");
+        var title = UI.MakeTitle("Financial Reports");
         title.Location = new Point(0, 6);
 
         var btnRefresh = UI.MakeSecondaryButton("Refresh", 100, 34);
