@@ -13,6 +13,20 @@ public abstract class BasePage : UserControl
     }
 
     public abstract void LoadData();
+
+    protected static void EnforceDigitsOnly(TextBox box)
+    {
+        box.KeyPress += (_, e) =>
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        };
+    }
+
+    protected static bool IsValidMobile(string mobile) =>
+        !string.IsNullOrWhiteSpace(mobile) && mobile.Length >= 7 && mobile.All(char.IsDigit);
 }
 
 
@@ -269,6 +283,7 @@ public sealed class AddDoctorPage : BasePage
         lblMobile.Location = new Point(458, 32);
         _txtMobile = UI.MakeTextBox(160);
         _txtMobile.Location = new Point(458, 58);
+        EnforceDigitsOnly(_txtMobile);
 
         _btnSave = UI.MakeButton("Add Doctor", UI.Primary, 130, 34);
         _btnSave.Location = new Point(636, 53);
@@ -326,9 +341,9 @@ public sealed class AddDoctorPage : BasePage
             _txtSpecialty.Focus();
             return;
         }
-        if (string.IsNullOrWhiteSpace(mobile) || mobile.Length < 7)
+        if (!IsValidMobile(mobile))
         {
-            UI.ShowWarning("Please enter a valid mobile number.");
+            UI.ShowWarning("Please enter a valid mobile number (digits only, at least 7 digits).");
             _txtMobile.Focus();
             return;
         }
@@ -451,6 +466,7 @@ public sealed class AddPatientPage : BasePage
         _rbFemale = new RadioButton { Text = "Female", Font = UI.FontRegular, AutoSize = true };
         _txtAge = UI.MakeTextBox(90);
         _txtMobile = UI.MakeTextBox(160);
+        EnforceDigitsOnly(_txtMobile);
 
         var genderPanel = new FlowLayoutPanel
         {
@@ -789,9 +805,9 @@ public sealed class AddPatientPage : BasePage
             _txtAge.Focus();
             return;
         }
-        if (string.IsNullOrWhiteSpace(mobile) || mobile.Length < 7)
+        if (!IsValidMobile(mobile))
         {
-            UI.ShowWarning("Please enter a valid mobile number.");
+            UI.ShowWarning("Please enter a valid mobile number (digits only, at least 7 digits).");
             _txtMobile.Focus();
             return;
         }
