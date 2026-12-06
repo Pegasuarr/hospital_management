@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 INSERT INTO users (username, password_hash, full_name)
-VALUES ('admin', crypt('admin123', gen_salt('bf')), 'Doldam Admin')
+VALUES ('admin', crypt('doldam', gen_salt('bf')), 'Doldam Admin')
 ON CONFLICT (username) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS rooms (

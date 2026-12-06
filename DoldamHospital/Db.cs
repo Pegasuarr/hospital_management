@@ -6,7 +6,7 @@ namespace DoldamHospital;
 public static class Db
 {
     private const string DefaultConnectionString =
-        "Host=localhost;Port=5434;Database=doldam_hospital;Username=doldam;Password=doldam_pass";
+        "Host=localhost;Port=5434;Database=admin;Username=doldam;Password=admin";
 
     public static string ConnectionString =>
         Environment.GetEnvironmentVariable("DOLDAM_DB") is { Length: > 0 } env
