@@ -183,6 +183,11 @@ public sealed class MainForm : Form
         }
     }
 
+    private void InitializeComponent()
+    {
+
+    }
+
     private void HandleExit()
     {
         if (UI.Confirm("Exit Doldam Hospital Management System?"))

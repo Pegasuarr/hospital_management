@@ -3,6 +3,11 @@ using System.Windows.Forms;
 
 namespace DoldamHospital;
 
+public interface IPageForm
+{
+    void LoadData();
+}
+
 public sealed class ComboItem
 {
     public int Id { get; }
@@ -232,4 +237,18 @@ public static class UI
 
     public static bool Confirm(string message) =>
         MessageBox.Show(message, "Doldam Hospital - Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+
+    public static void EnforceDigitsOnly(TextBox box)
+    {
+        box.KeyPress += (_, e) =>
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        };
+    }
+
+    public static bool IsValidMobile(string mobile) =>
+        !string.IsNullOrWhiteSpace(mobile) && mobile.Length >= 7 && mobile.All(char.IsDigit);
 }
