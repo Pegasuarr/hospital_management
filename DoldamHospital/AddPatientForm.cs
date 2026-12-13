@@ -385,10 +385,8 @@ public partial class AddPatientForm : Form, IPageForm
                     Db.Exec(conn, tx, "UPDATE rooms SET is_available = TRUE WHERE id = @room_id", ("room_id", roomId.Value));
                 }
 
-                // Reset ID sequences so deleted trailing/empty IDs are reused on next insert
-                Db.ResetIdSequence(conn, tx, "patients");
-                Db.ResetIdSequence(conn, tx, "bills");
-                Db.ResetIdSequence(conn, tx, "payments");
+                // Renumber remaining patient IDs sequentially (e.g. 1, 3 -> 1, 2) and reset sequences
+                Db.CompactPatientIds(conn, tx);
             });
 
             UI.ShowInfo($"Patient '{patientName}' deleted and room freed.");

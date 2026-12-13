@@ -84,6 +84,41 @@ public static class Db
         cmd.ExecuteScalar();
     }
 
+    public static void CompactPatientIds(NpgsqlConnection conn, NpgsqlTransaction tx)
+    {
+        const string sql = @"
+DO $$
+DECLARE
+    c RECORD;
+    r RECORD;
+    next_id INT := 1;
+BEGIN
+    FOR c IN
+        SELECT conrelid::regclass::text AS tbl, conname
+        FROM pg_constraint
+        WHERE confrelid = 'patients'::regclass
+          AND contype = 'f'
+          AND confupdtype <> 'c'
+    LOOP
+        EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', c.tbl, c.conname);
+        EXECUTE format('ALTER TABLE %s ADD CONSTRAINT %I FOREIGN KEY (patient_id) REFERENCES patients(id) ON UPDATE CASCADE ON DELETE CASCADE', c.tbl, c.conname);
+    END LOOP;
+
+    FOR r IN SELECT id FROM patients ORDER BY id ASC LOOP
+        IF r.id <> next_id THEN
+            UPDATE patients SET id = next_id WHERE id = r.id;
+        END IF;
+        next_id := next_id + 1;
+    END LOOP;
+END $$;";
+        using var cmd = new NpgsqlCommand(sql, conn, tx);
+        cmd.ExecuteNonQuery();
+
+        ResetIdSequence(conn, tx, "patients");
+        ResetIdSequence(conn, tx, "bills");
+        ResetIdSequence(conn, tx, "payments");
+    }
+
     private static NpgsqlCommand CreateCommand(
         NpgsqlConnection conn,
         NpgsqlTransaction? tx,
