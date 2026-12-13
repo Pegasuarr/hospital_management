@@ -10,13 +10,13 @@ public sealed class MainForm : Form
     private readonly List<Button> _navButtons = [];
     private Button? _activeButton;
 
-    private readonly HomePage _homePage = new();
-    private readonly AddRoomPage _addRoomPage = new();
-    private readonly AddDoctorPage _addDoctorPage = new();
-    private readonly AddPatientPage _addPatientPage = new();
-    private readonly BillPage _billPage = new();
-    private readonly PaymentPage _paymentPage = new();
-    private readonly AdminReportsPage _adminReportsPage = new();
+    private readonly HomeForm _homePage = new();
+    private readonly AddRoomForm _addRoomPage = new();
+    private readonly AddDoctorForm _addDoctorPage = new();
+    private readonly AddPatientForm _addPatientPage = new();
+    private readonly BillForm _billPage = new();
+    private readonly PaymentForm _paymentPage = new();
+    private readonly AdminReportsForm _adminReportsPage = new();
 
     public MainForm(string loggedInUser)
     {
@@ -161,7 +161,7 @@ public sealed class MainForm : Form
         _activeButton.BackColor = UI.Primary;
     }
 
-    private void ShowPage(BasePage page, Button? navBtn = null)
+    private void ShowPage<T>(T page, Button? navBtn = null) where T : Form, IPageForm
     {
         if (navBtn is not null)
         {
@@ -169,8 +169,11 @@ public sealed class MainForm : Form
         }
 
         _contentHost.Controls.Clear();
+        page.TopLevel = false;
+        page.FormBorderStyle = FormBorderStyle.None;
         page.Dock = DockStyle.Fill;
         _contentHost.Controls.Add(page);
+        page.Show();
         page.LoadData();
     }
 

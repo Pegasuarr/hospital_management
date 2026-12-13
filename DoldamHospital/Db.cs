@@ -71,6 +71,19 @@ public static class Db
         return cmd.ExecuteNonQuery();
     }
 
+    public static void ResetIdSequence(NpgsqlConnection conn, NpgsqlTransaction tx, string tableName)
+    {
+        var safeTable = tableName switch
+        {
+            "patients" or "bills" or "payments" or "doctors" or "rooms" => tableName,
+            _ => throw new ArgumentException($"Unsupported table name: {tableName}", nameof(tableName))
+        };
+
+        var sql = $"SELECT setval(pg_get_serial_sequence('{safeTable}', 'id'), COALESCE((SELECT MAX(id) FROM {safeTable}), 0) + 1, false)";
+        using var cmd = new NpgsqlCommand(sql, conn, tx);
+        cmd.ExecuteScalar();
+    }
+
     private static NpgsqlCommand CreateCommand(
         NpgsqlConnection conn,
         NpgsqlTransaction? tx,
