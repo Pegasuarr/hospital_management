@@ -12,14 +12,24 @@ public partial class AddPatientForm : Form, IPageForm
     public AddPatientForm()
     {
         InitializeComponent();
+        _txtName.MaxLength = 100;
+        _txtAge.MaxLength = 3;
+        _txtMobile.MaxLength = 15;
+        _txtDisease.MaxLength = 150;
+        _txtEstBill.MaxLength = 12;
+        _txtSearch.PlaceholderText = "Name, mobile, disease, doctor, or room...";
+        UI.EnforceDigitsOnly(_txtAge);
         UI.EnforceDigitsOnly(_txtMobile);
+        UI.EnforceDecimalOnly(_txtEstBill);
+        UI.WireEnterKey(_txtSearch, () => LoadReports(_txtSearch.Text.Trim()));
+        UI.WireEnterKey(_txtDelSearch, () => LoadDeleteGrid(_txtDelSearch.Text.Trim()));
     }
 
     public void LoadData()
     {
         LoadCombos();
         LoadReports(_txtSearch.Text.Trim());
-        LoadDeleteGrid();
+        LoadDeleteGrid(_txtDelSearch.Text.Trim());
     }
 
     private void LoadCombos(int? includeRoomId = null)
@@ -152,7 +162,12 @@ public partial class AddPatientForm : Form, IPageForm
                         FROM patients p
                         LEFT JOIN doctors d ON p.doctor_id = d.id
                         LEFT JOIN rooms r ON p.room_id = r.id
-                        WHERE (@q = '' OR p.name ILIKE @like OR p.mobile ILIKE @like)
+                        WHERE (@q = ''
+                               OR p.name ILIKE @like
+                               OR p.mobile ILIKE @like
+                               OR COALESCE(p.disease, '') ILIKE @like
+                               OR COALESCE(d.name, '') ILIKE @like
+                               OR COALESCE(r.room_no, '') ILIKE @like)
                         ORDER BY p.id DESC";
 
             _gridReports.DataSource = Db.Query(sql, ("q", filter), ("like", $"%{filter}%"));
@@ -163,7 +178,7 @@ public partial class AddPatientForm : Form, IPageForm
         }
     }
 
-    private void LoadDeleteGrid()
+    private void LoadDeleteGrid(string filter = "")
     {
         try
         {
@@ -177,7 +192,10 @@ public partial class AddPatientForm : Form, IPageForm
                          p.admitted_at AS ""Admitted At""
                   FROM patients p
                   LEFT JOIN rooms r ON p.room_id = r.id
-                  ORDER BY p.id DESC");
+                  WHERE (@q = '' OR p.name ILIKE @like OR p.mobile ILIKE @like OR COALESCE(p.disease, '') ILIKE @like)
+                  ORDER BY p.id DESC",
+                ("q", filter),
+                ("like", $"%{filter}%"));
 
             if (_gridDelete.Columns["room_id"] is not null)
             {
@@ -205,9 +223,9 @@ public partial class AddPatientForm : Form, IPageForm
         var mobile = _txtMobile.Text.Trim();
         var disease = _txtDisease.Text.Trim();
 
-        if (string.IsNullOrWhiteSpace(name))
+        if (!UI.IsValidPersonName(name))
         {
-            UI.ShowWarning("Patient name is required.");
+            UI.ShowWarning("Please enter a valid patient name (at least 2 characters, containing letters).");
             _txtName.Focus();
             return;
         }
@@ -219,7 +237,7 @@ public partial class AddPatientForm : Form, IPageForm
         }
         if (!UI.IsValidMobile(mobile))
         {
-            UI.ShowWarning("Please enter a valid mobile number (digits only, at least 7 digits).");
+            UI.ShowWarning("Please enter a valid mobile number (digits only, 7 to 15 digits).");
             _txtMobile.Focus();
             return;
         }
@@ -233,8 +251,7 @@ public partial class AddPatientForm : Form, IPageForm
             UI.ShowWarning("No available room selected. Please add or free a room first.");
             return;
         }
-        if (!decimal.TryParse(_txtEstBill.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var estBill) &&
-            !decimal.TryParse(_txtEstBill.Text.Trim(), out estBill))
+        if (!UI.TryParseDecimal(_txtEstBill.Text, out var estBill))
         {
             UI.ShowWarning("Please enter a valid Estimated Bill.");
             _txtEstBill.Focus();
@@ -351,10 +368,21 @@ public partial class AddPatientForm : Form, IPageForm
         LoadSelectedPatientForEdit();
     }
 
+    private void BtnDelSearch_Click(object? sender, EventArgs e)
+    {
+        LoadDeleteGrid(_txtDelSearch.Text.Trim());
+    }
+
+    private void BtnDelReset_Click(object? sender, EventArgs e)
+    {
+        _txtDelSearch.Clear();
+        LoadDeleteGrid();
+    }
+
     private void Tabs_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (_tabs.SelectedIndex == 1) LoadReports(_txtSearch.Text.Trim());
-        else if (_tabs.SelectedIndex == 2) LoadDeleteGrid();
+        else if (_tabs.SelectedIndex == 2) LoadDeleteGrid(_txtDelSearch.Text.Trim());
     }
 
     private void OnDeleteClick(object? sender, EventArgs e)

@@ -9,10 +9,19 @@ public partial class AddDoctorForm : Form, IPageForm
     public AddDoctorForm()
     {
         InitializeComponent();
+        _txtName.MaxLength = 100;
+        _txtSpecialty.MaxLength = 100;
+        _txtMobile.MaxLength = 15;
         UI.EnforceDigitsOnly(_txtMobile);
+        UI.WireEnterKey(_txtSearch, () => LoadDoctors(_txtSearch.Text.Trim()));
     }
 
     public void LoadData()
+    {
+        LoadDoctors(_txtSearch.Text.Trim());
+    }
+
+    private void LoadDoctors(string filter = "")
     {
         try
         {
@@ -22,7 +31,13 @@ public partial class AddDoctorForm : Form, IPageForm
                          specialty AS ""Specialty"",
                          mobile AS ""Mobile""
                   FROM doctors
-                  ORDER BY id DESC");
+                  WHERE (@q = ''
+                         OR name ILIKE @like
+                         OR specialty ILIKE @like
+                         OR mobile ILIKE @like)
+                  ORDER BY id DESC",
+                ("q", filter),
+                ("like", $"%{filter}%"));
         }
         catch (Exception ex)
         {
@@ -36,21 +51,21 @@ public partial class AddDoctorForm : Form, IPageForm
         var specialty = _txtSpecialty.Text.Trim();
         var mobile = _txtMobile.Text.Trim();
 
-        if (string.IsNullOrWhiteSpace(name))
+        if (!UI.IsValidPersonName(name))
         {
-            UI.ShowWarning("Doctor name is required.");
+            UI.ShowWarning("Please enter a valid doctor name (at least 2 characters, containing letters).");
             _txtName.Focus();
             return;
         }
-        if (string.IsNullOrWhiteSpace(specialty))
+        if (string.IsNullOrWhiteSpace(specialty) || specialty.Length < 2)
         {
-            UI.ShowWarning("Specialty is required.");
+            UI.ShowWarning("Specialty is required (at least 2 characters).");
             _txtSpecialty.Focus();
             return;
         }
         if (!UI.IsValidMobile(mobile))
         {
-            UI.ShowWarning("Please enter a valid mobile number (digits only, at least 7 digits).");
+            UI.ShowWarning("Please enter a valid mobile number (digits only, 7 to 15 digits).");
             _txtMobile.Focus();
             return;
         }
@@ -91,6 +106,51 @@ public partial class AddDoctorForm : Form, IPageForm
     private void OnClearClick(object? sender, EventArgs e)
     {
         ClearForm();
+    }
+
+    private void OnDeleteClick(object? sender, EventArgs e)
+    {
+        var id = _editingId ?? (_grid.CurrentRow is not null ? Convert.ToInt32(_grid.CurrentRow.Cells["ID"].Value) : (int?)null);
+        if (!id.HasValue)
+        {
+            UI.ShowWarning("Please select a doctor to delete.");
+            return;
+        }
+
+        try
+        {
+            var assignedCount = Convert.ToInt64(Db.Scalar(
+                "SELECT COUNT(*) FROM patients WHERE doctor_id = @id",
+                ("id", id.Value)) ?? 0);
+
+            var doctorName = _grid.CurrentRow?.Cells["Name"].Value?.ToString() ?? _txtName.Text.Trim();
+            var prompt = assignedCount > 0
+                ? $"Delete doctor '{doctorName}'?\n{assignedCount} assigned patient(s) will be set to Unassigned."
+                : $"Delete doctor '{doctorName}'?";
+
+            if (!UI.Confirm(prompt))
+                return;
+
+            Db.Exec("DELETE FROM doctors WHERE id = @id", ("id", id.Value));
+            UI.ShowInfo($"Doctor '{doctorName}' deleted successfully.");
+            ClearForm();
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            UI.ShowError("Failed to delete doctor.", ex);
+        }
+    }
+
+    private void OnSearchClick(object? sender, EventArgs e)
+    {
+        LoadDoctors(_txtSearch.Text.Trim());
+    }
+
+    private void OnResetSearchClick(object? sender, EventArgs e)
+    {
+        _txtSearch.Clear();
+        LoadDoctors();
     }
 
     private void OnGridCellClick(object? sender, DataGridViewCellEventArgs e)

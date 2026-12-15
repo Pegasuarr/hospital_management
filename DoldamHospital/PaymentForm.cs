@@ -5,10 +5,15 @@ namespace DoldamHospital;
 
 public partial class PaymentForm : Form, IPageForm
 {
+    private int? _editingId;
+
     public PaymentForm()
     {
         InitializeComponent();
         _cboMethod.SelectedIndex = 0;
+        _txtAmount.MaxLength = 12;
+        UI.EnforceDecimalOnly(_txtAmount);
+        UI.WireEnterKey(_txtSearch, () => LoadPayments(_txtSearch.Text.Trim()));
     }
 
     public void LoadData()
@@ -39,19 +44,40 @@ public partial class PaymentForm : Form, IPageForm
                 _lblBalance.Text = "Balance: 0.00";
             }
 
+            LoadPayments(_txtSearch.Text.Trim());
+        }
+        catch (Exception ex)
+        {
+            UI.ShowError("Failed to load payment data.", ex);
+        }
+    }
+
+    private void LoadPayments(string filter = "")
+    {
+        try
+        {
             _grid.DataSource = Db.Query(
                 @"SELECT pay.id AS ""ID"",
+                         pay.patient_id AS ""patient_id"",
                          p.name AS ""Patient"",
                          pay.amount AS ""Amount"",
                          pay.method AS ""Method"",
                          pay.paid_at AS ""Paid At""
                   FROM payments pay
                   JOIN patients p ON pay.patient_id = p.id
-                  ORDER BY pay.id DESC");
+                  WHERE (@q = '' OR p.name ILIKE @like OR pay.method ILIKE @like)
+                  ORDER BY pay.id DESC",
+                ("q", filter),
+                ("like", $"%{filter}%"));
+
+            if (_grid.Columns["patient_id"] is not null)
+            {
+                _grid.Columns["patient_id"].Visible = false;
+            }
         }
         catch (Exception ex)
         {
-            UI.ShowError("Failed to load payment data.", ex);
+            UI.ShowError("Failed to load payments.", ex);
         }
     }
 
@@ -92,8 +118,7 @@ public partial class PaymentForm : Form, IPageForm
             UI.ShowWarning("Please select a patient.");
             return;
         }
-        if (!decimal.TryParse(_txtAmount.Text.Trim(), NumberStyles.Any, CultureInfo.InvariantCulture, out var amount) &&
-            !decimal.TryParse(_txtAmount.Text.Trim(), out amount))
+        if (!UI.TryParseDecimal(_txtAmount.Text, out var amount))
         {
             UI.ShowWarning("Please enter a valid payment amount.");
             _txtAmount.Focus();
@@ -110,14 +135,29 @@ public partial class PaymentForm : Form, IPageForm
 
         try
         {
-            Db.Exec(
-                "INSERT INTO payments (patient_id, amount, method) VALUES (@pid, @amt, @method)",
-                ("pid", patient.Id),
-                ("amt", amount),
-                ("method", method));
+            if (_editingId.HasValue)
+            {
+                Db.Exec(
+                    "UPDATE payments SET patient_id = @pid, amount = @amt, method = @method WHERE id = @id",
+                    ("pid", patient.Id),
+                    ("amt", amount),
+                    ("method", method),
+                    ("id", _editingId.Value));
 
-            UI.ShowInfo("Payment recorded successfully.");
-            _txtAmount.Clear();
+                UI.ShowInfo("Payment updated successfully.");
+            }
+            else
+            {
+                Db.Exec(
+                    "INSERT INTO payments (patient_id, amount, method) VALUES (@pid, @amt, @method)",
+                    ("pid", patient.Id),
+                    ("amt", amount),
+                    ("method", method));
+
+                UI.ShowInfo("Payment recorded successfully.");
+            }
+
+            ClearForm();
             LoadData();
             UpdatePatientBalance();
         }
@@ -125,5 +165,81 @@ public partial class PaymentForm : Form, IPageForm
         {
             UI.ShowError("Failed to save payment.", ex);
         }
+    }
+
+    private void OnClearClick(object? sender, EventArgs e)
+    {
+        ClearForm();
+    }
+
+    private void OnDeleteClick(object? sender, EventArgs e)
+    {
+        var id = _editingId ?? (_grid.CurrentRow is not null ? Convert.ToInt32(_grid.CurrentRow.Cells["ID"].Value) : (int?)null);
+        if (!id.HasValue)
+        {
+            UI.ShowWarning("Please select a payment record to delete.");
+            return;
+        }
+
+        var patientName = _grid.CurrentRow?.Cells["Patient"].Value?.ToString() ?? "this patient";
+        if (!UI.Confirm($"Delete payment #{id.Value} for '{patientName}'?"))
+            return;
+
+        try
+        {
+            Db.Exec("DELETE FROM payments WHERE id = @id", ("id", id.Value));
+            UI.ShowInfo("Payment deleted successfully.");
+            ClearForm();
+            LoadData();
+            UpdatePatientBalance();
+        }
+        catch (Exception ex)
+        {
+            UI.ShowError("Failed to delete payment.", ex);
+        }
+    }
+
+    private void OnGridCellClick(object? sender, DataGridViewCellEventArgs e)
+    {
+        if (e.RowIndex < 0 || _grid.CurrentRow is null) return;
+
+        _editingId = Convert.ToInt32(_grid.CurrentRow.Cells["ID"].Value);
+        var patientId = Convert.ToInt32(_grid.CurrentRow.Cells["patient_id"].Value);
+        for (int i = 0; i < _cboPatient.Items.Count; i++)
+        {
+            if (_cboPatient.Items[i] is ComboItem item && item.Id == patientId)
+            {
+                _cboPatient.SelectedIndex = i;
+                break;
+            }
+        }
+
+        var method = _grid.CurrentRow.Cells["Method"].Value?.ToString() ?? "Cash";
+        var idx = _cboMethod.Items.IndexOf(method);
+        _cboMethod.SelectedIndex = idx >= 0 ? idx : 0;
+
+        _txtAmount.Text = Convert.ToDecimal(_grid.CurrentRow.Cells["Amount"].Value)
+            .ToString("0.00", CultureInfo.InvariantCulture);
+        _btnSave.Text = "Update Payment";
+    }
+
+    private void OnSearchClick(object? sender, EventArgs e)
+    {
+        LoadPayments(_txtSearch.Text.Trim());
+    }
+
+    private void OnResetSearchClick(object? sender, EventArgs e)
+    {
+        _txtSearch.Clear();
+        LoadPayments();
+    }
+
+    private void ClearForm()
+    {
+        _editingId = null;
+        _btnSave.Text = "Save Payment";
+        _txtAmount.Clear();
+        _cboMethod.SelectedIndex = 0;
+        _txtAmount.Focus();
     }
 }

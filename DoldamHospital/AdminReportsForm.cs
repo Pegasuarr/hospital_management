@@ -7,9 +7,15 @@ public partial class AdminReportsForm : Form, IPageForm
     public AdminReportsForm()
     {
         InitializeComponent();
+        UI.WireEnterKey(_txtSearch, () => LoadReports(_txtSearch.Text.Trim()));
     }
 
     public void LoadData()
+    {
+        LoadReports(_txtSearch.Text.Trim());
+    }
+
+    private void LoadReports(string filter = "")
     {
         try
         {
@@ -34,12 +40,29 @@ public partial class AdminReportsForm : Form, IPageForm
                       FROM payments
                       GROUP BY patient_id
                   ) pay ON p.id = pay.patient_id
-                  ORDER BY p.id DESC");
+                  WHERE (@q = ''
+                         OR p.name ILIKE @like
+                         OR COALESCE(d.name, '') ILIKE @like
+                         OR COALESCE(r.room_no, '') ILIKE @like)
+                  ORDER BY p.id DESC",
+                ("q", filter),
+                ("like", $"%{filter}%"));
         }
         catch (Exception ex)
         {
             UI.ShowError("Failed to load admin report.", ex);
         }
+    }
+
+    private void BtnSearch_Click(object? sender, EventArgs e)
+    {
+        LoadReports(_txtSearch.Text.Trim());
+    }
+
+    private void BtnReset_Click(object? sender, EventArgs e)
+    {
+        _txtSearch.Clear();
+        LoadReports();
     }
 
     private void BtnRefresh_Click(object? sender, EventArgs e)

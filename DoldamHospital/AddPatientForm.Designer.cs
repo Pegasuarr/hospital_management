@@ -56,6 +56,9 @@ partial class AddPatientForm
     // Tab 3: Delete Record
     private TabPage _tabDelete = null!;
     private FlowLayoutPanel _delBar = null!;
+    private TextBox _txtDelSearch = null!;
+    private Button _btnDelSearch = null!;
+    private Button _btnDelReset = null!;
     private Button _btnDelete = null!;
     private Label _lblDelHint = null!;
     private Panel _delGridWrap = null!;
@@ -125,6 +128,9 @@ partial class AddPatientForm
 
         _tabDelete = new TabPage();
         _delBar = new FlowLayoutPanel();
+        _txtDelSearch = new TextBox();
+        _btnDelSearch = new Button();
+        _btnDelReset = new Button();
         _btnDelete = new Button();
         _lblDelHint = new Label();
         _delGridWrap = new Panel();
@@ -391,7 +397,7 @@ partial class AddPatientForm
         _lblSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         _lblSearch.ForeColor = Color.FromArgb(30, 41, 59);
         _lblSearch.Margin = new Padding(0, 6, 8, 4);
-        _lblSearch.Text = "Search (Name / Mobile):";
+        _lblSearch.Text = "Search:";
 
         _txtSearch.BackColor = Color.White;
         _txtSearch.BorderStyle = BorderStyle.FixedSingle;
@@ -476,8 +482,39 @@ partial class AddPatientForm
         _delBar.Dock = DockStyle.Top;
         _delBar.Height = 50;
         _delBar.Padding = new Padding(0, 4, 0, 4);
+        _delBar.Controls.Add(_txtDelSearch);
+        _delBar.Controls.Add(_btnDelSearch);
+        _delBar.Controls.Add(_btnDelReset);
         _delBar.Controls.Add(_btnDelete);
         _delBar.Controls.Add(_lblDelHint);
+
+        _txtDelSearch.BackColor = Color.White;
+        _txtDelSearch.BorderStyle = BorderStyle.FixedSingle;
+        _txtDelSearch.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        _txtDelSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _txtDelSearch.PlaceholderText = "Search patient name or mobile...";
+        _txtDelSearch.Width = 220;
+
+        _btnDelSearch.BackColor = Color.FromArgb(0, 128, 64);
+        _btnDelSearch.Cursor = Cursors.Hand;
+        _btnDelSearch.FlatAppearance.BorderSize = 0;
+        _btnDelSearch.FlatStyle = FlatStyle.Flat;
+        _btnDelSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnDelSearch.ForeColor = Color.White;
+        _btnDelSearch.Size = new Size(90, 34);
+        _btnDelSearch.Text = "Search";
+        _btnDelSearch.Click += BtnDelSearch_Click;
+
+        _btnDelReset.BackColor = Color.White;
+        _btnDelReset.Cursor = Cursors.Hand;
+        _btnDelReset.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+        _btnDelReset.FlatAppearance.BorderSize = 1;
+        _btnDelReset.FlatStyle = FlatStyle.Flat;
+        _btnDelReset.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnDelReset.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnDelReset.Size = new Size(80, 34);
+        _btnDelReset.Text = "Reset";
+        _btnDelReset.Click += BtnDelReset_Click;
 
         _btnDelete.BackColor = Color.FromArgb(220, 38, 38);
         _btnDelete.Cursor = Cursors.Hand;

@@ -13,6 +13,11 @@ partial class AdminReportsForm
     private Label _lblTitle = null!;
     private Button _btnRefresh = null!;
     private Panel _gridPanel = null!;
+    private FlowLayoutPanel _searchBar = null!;
+    private Label _lblSearch = null!;
+    private TextBox _txtSearch = null!;
+    private Button _btnSearch = null!;
+    private Button _btnReset = null!;
     private DataGridView _grid = null!;
 
     protected override void Dispose(bool disposing)
@@ -36,10 +41,16 @@ partial class AdminReportsForm
         _lblTitle = new Label();
         _btnRefresh = new Button();
         _gridPanel = new Panel();
+        _searchBar = new FlowLayoutPanel();
+        _lblSearch = new Label();
+        _txtSearch = new TextBox();
+        _btnSearch = new Button();
+        _btnReset = new Button();
         _grid = new DataGridView();
 
         _topBar.SuspendLayout();
         _gridPanel.SuspendLayout();
+        _searchBar.SuspendLayout();
         ((ISupportInitialize)_grid).BeginInit();
         SuspendLayout();
 
@@ -74,6 +85,49 @@ partial class AdminReportsForm
         _gridPanel.Dock = DockStyle.Fill;
         _gridPanel.Padding = new Padding(0, 8, 0, 0);
         _gridPanel.Controls.Add(_grid);
+        _gridPanel.Controls.Add(_searchBar);
+
+        // _searchBar
+        _searchBar.Dock = DockStyle.Top;
+        _searchBar.Height = 44;
+        _searchBar.Padding = new Padding(0, 2, 0, 4);
+        _searchBar.Controls.Add(_lblSearch);
+        _searchBar.Controls.Add(_txtSearch);
+        _searchBar.Controls.Add(_btnSearch);
+        _searchBar.Controls.Add(_btnReset);
+
+        _lblSearch.AutoSize = true;
+        _lblSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _lblSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _lblSearch.Margin = new Padding(0, 6, 8, 4);
+        _lblSearch.Text = "Search (Patient / Doctor / Room):";
+
+        _txtSearch.BackColor = Color.White;
+        _txtSearch.BorderStyle = BorderStyle.FixedSingle;
+        _txtSearch.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+        _txtSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _txtSearch.Width = 220;
+
+        _btnSearch.BackColor = Color.FromArgb(0, 128, 64);
+        _btnSearch.Cursor = Cursors.Hand;
+        _btnSearch.FlatAppearance.BorderSize = 0;
+        _btnSearch.FlatStyle = FlatStyle.Flat;
+        _btnSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnSearch.ForeColor = Color.White;
+        _btnSearch.Size = new Size(95, 30);
+        _btnSearch.Text = "Search";
+        _btnSearch.Click += BtnSearch_Click;
+
+        _btnReset.BackColor = Color.White;
+        _btnReset.Cursor = Cursors.Hand;
+        _btnReset.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+        _btnReset.FlatAppearance.BorderSize = 1;
+        _btnReset.FlatStyle = FlatStyle.Flat;
+        _btnReset.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnReset.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnReset.Size = new Size(85, 30);
+        _btnReset.Text = "Reset";
+        _btnReset.Click += BtnReset_Click;
 
         // _grid
         _grid.AllowUserToAddRows = false;
@@ -121,6 +175,8 @@ partial class AdminReportsForm
         _topBar.ResumeLayout(false);
         _topBar.PerformLayout();
         _gridPanel.ResumeLayout(false);
+        _searchBar.ResumeLayout(false);
+        _searchBar.PerformLayout();
         ((ISupportInitialize)_grid).EndInit();
         ResumeLayout(false);
     }

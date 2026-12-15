@@ -18,10 +18,17 @@ partial class PaymentForm
     private Label _lblAmount = null!;
     private TextBox _txtAmount = null!;
     private Button _btnSave = null!;
+    private Button _btnClear = null!;
+    private Button _btnDelete = null!;
     private Label _lblBilled = null!;
     private Label _lblPaid = null!;
     private Label _lblBalance = null!;
     private Panel _gridPanel = null!;
+    private FlowLayoutPanel _searchBar = null!;
+    private Label _lblSearch = null!;
+    private TextBox _txtSearch = null!;
+    private Button _btnSearch = null!;
+    private Button _btnReset = null!;
     private DataGridView _grid = null!;
 
     protected override void Dispose(bool disposing)
@@ -49,13 +56,21 @@ partial class PaymentForm
         _lblAmount = new Label();
         _txtAmount = new TextBox();
         _btnSave = new Button();
+        _btnClear = new Button();
+        _btnDelete = new Button();
         _lblBilled = new Label();
         _lblPaid = new Label();
         _lblBalance = new Label();
         _gridPanel = new Panel();
+        _searchBar = new FlowLayoutPanel();
+        _lblSearch = new Label();
+        _txtSearch = new TextBox();
+        _btnSearch = new Button();
+        _btnReset = new Button();
         _grid = new DataGridView();
         _formBox.SuspendLayout();
         _gridPanel.SuspendLayout();
+        _searchBar.SuspendLayout();
         ((ISupportInitialize)_grid).BeginInit();
         SuspendLayout();
         // 
@@ -82,6 +97,8 @@ partial class PaymentForm
         _formBox.Controls.Add(_lblAmount);
         _formBox.Controls.Add(_txtAmount);
         _formBox.Controls.Add(_btnSave);
+        _formBox.Controls.Add(_btnClear);
+        _formBox.Controls.Add(_btnDelete);
         _formBox.Controls.Add(_lblBilled);
         _formBox.Controls.Add(_lblPaid);
         _formBox.Controls.Add(_lblBalance);
@@ -182,6 +199,38 @@ partial class PaymentForm
         _btnSave.UseVisualStyleBackColor = false;
         _btnSave.Click += OnSaveClick;
         // 
+        // _btnClear
+        // 
+        _btnClear.BackColor = Color.White;
+        _btnClear.Cursor = Cursors.Hand;
+        _btnClear.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+        _btnClear.FlatStyle = FlatStyle.Flat;
+        _btnClear.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnClear.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnClear.Location = new Point(796, 51);
+        _btnClear.Name = "_btnClear";
+        _btnClear.Size = new Size(90, 34);
+        _btnClear.TabIndex = 7;
+        _btnClear.Text = "Clear";
+        _btnClear.UseVisualStyleBackColor = false;
+        _btnClear.Click += OnClearClick;
+        // 
+        // _btnDelete
+        // 
+        _btnDelete.BackColor = Color.FromArgb(220, 38, 38);
+        _btnDelete.Cursor = Cursors.Hand;
+        _btnDelete.FlatAppearance.BorderSize = 0;
+        _btnDelete.FlatStyle = FlatStyle.Flat;
+        _btnDelete.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnDelete.ForeColor = Color.White;
+        _btnDelete.Location = new Point(896, 51);
+        _btnDelete.Name = "_btnDelete";
+        _btnDelete.Size = new Size(100, 34);
+        _btnDelete.TabIndex = 8;
+        _btnDelete.Text = "Delete";
+        _btnDelete.UseVisualStyleBackColor = false;
+        _btnDelete.Click += OnDeleteClick;
+        // 
         // _lblBilled
         // 
         _lblBilled.AutoSize = true;
@@ -218,12 +267,70 @@ partial class PaymentForm
         // _gridPanel
         // 
         _gridPanel.Controls.Add(_grid);
+        _gridPanel.Controls.Add(_searchBar);
         _gridPanel.Dock = DockStyle.Fill;
         _gridPanel.Location = new Point(0, 173);
         _gridPanel.Name = "_gridPanel";
         _gridPanel.Padding = new Padding(0, 12, 0, 0);
         _gridPanel.Size = new Size(880, 427);
         _gridPanel.TabIndex = 0;
+        // 
+        // _searchBar
+        // 
+        _searchBar.Controls.Add(_lblSearch);
+        _searchBar.Controls.Add(_txtSearch);
+        _searchBar.Controls.Add(_btnSearch);
+        _searchBar.Controls.Add(_btnReset);
+        _searchBar.Dock = DockStyle.Top;
+        _searchBar.Height = 44;
+        _searchBar.Name = "_searchBar";
+        _searchBar.Padding = new Padding(0, 2, 0, 4);
+        // 
+        // _lblSearch
+        // 
+        _lblSearch.AutoSize = true;
+        _lblSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _lblSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _lblSearch.Margin = new Padding(0, 6, 8, 4);
+        _lblSearch.Name = "_lblSearch";
+        _lblSearch.Text = "Search (Patient / Method):";
+        // 
+        // _txtSearch
+        // 
+        _txtSearch.BackColor = Color.White;
+        _txtSearch.BorderStyle = BorderStyle.FixedSingle;
+        _txtSearch.Font = new Font("Segoe UI", 10F);
+        _txtSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _txtSearch.Name = "_txtSearch";
+        _txtSearch.Size = new Size(220, 25);
+        // 
+        // _btnSearch
+        // 
+        _btnSearch.BackColor = Color.FromArgb(0, 128, 64);
+        _btnSearch.Cursor = Cursors.Hand;
+        _btnSearch.FlatAppearance.BorderSize = 0;
+        _btnSearch.FlatStyle = FlatStyle.Flat;
+        _btnSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnSearch.ForeColor = Color.White;
+        _btnSearch.Name = "_btnSearch";
+        _btnSearch.Size = new Size(95, 30);
+        _btnSearch.Text = "Search";
+        _btnSearch.UseVisualStyleBackColor = false;
+        _btnSearch.Click += OnSearchClick;
+        // 
+        // _btnReset
+        // 
+        _btnReset.BackColor = Color.White;
+        _btnReset.Cursor = Cursors.Hand;
+        _btnReset.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+        _btnReset.FlatStyle = FlatStyle.Flat;
+        _btnReset.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnReset.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnReset.Name = "_btnReset";
+        _btnReset.Size = new Size(85, 30);
+        _btnReset.Text = "Reset";
+        _btnReset.UseVisualStyleBackColor = false;
+        _btnReset.Click += OnResetSearchClick;
         // 
         // _grid
         // 
@@ -261,6 +368,7 @@ partial class PaymentForm
         _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
         _grid.Size = new Size(880, 415);
         _grid.TabIndex = 0;
+        _grid.CellClick += OnGridCellClick;
         // 
         // PaymentForm
         // 
@@ -277,6 +385,8 @@ partial class PaymentForm
         _formBox.ResumeLayout(false);
         _formBox.PerformLayout();
         _gridPanel.ResumeLayout(false);
+        _searchBar.ResumeLayout(false);
+        _searchBar.PerformLayout();
         ((ISupportInitialize)_grid).EndInit();
         ResumeLayout(false);
         PerformLayout();

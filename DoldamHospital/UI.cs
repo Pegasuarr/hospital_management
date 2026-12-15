@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 
 namespace DoldamHospital;
@@ -249,6 +250,49 @@ public static class UI
         };
     }
 
+    public static void EnforceDecimalOnly(TextBox box)
+    {
+        box.KeyPress += (_, e) =>
+        {
+            if (char.IsControl(e.KeyChar) || char.IsDigit(e.KeyChar))
+                return;
+
+            if (e.KeyChar == '.' && !box.Text.Contains('.'))
+                return;
+
+            e.Handled = true;
+        };
+    }
+
+    public static bool TryParseDecimal(string input, out decimal value)
+    {
+        var trimmed = input.Trim();
+        return decimal.TryParse(trimmed, NumberStyles.Number, CultureInfo.InvariantCulture, out value) ||
+               decimal.TryParse(trimmed, NumberStyles.Number, CultureInfo.CurrentCulture, out value);
+    }
+
     public static bool IsValidMobile(string mobile) =>
-        !string.IsNullOrWhiteSpace(mobile) && mobile.Length >= 7 && mobile.All(char.IsDigit);
+        !string.IsNullOrWhiteSpace(mobile) &&
+        mobile.Length >= 7 &&
+        mobile.Length <= 15 &&
+        mobile.All(char.IsDigit);
+
+    public static bool IsValidPersonName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return false;
+        var trimmed = name.Trim();
+        return trimmed.Length >= 2 && trimmed.Any(char.IsLetter);
+    }
+
+    public static void WireEnterKey(TextBox box, Action onEnter)
+    {
+        box.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                onEnter();
+            }
+        };
+    }
 }

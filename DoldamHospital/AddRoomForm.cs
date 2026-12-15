@@ -11,9 +11,18 @@ public partial class AddRoomForm : Form, IPageForm
     {
         InitializeComponent();
         _cboType.SelectedIndex = 0;
+        _txtRoomNo.MaxLength = 20;
+        _txtPrice.MaxLength = 12;
+        UI.EnforceDecimalOnly(_txtPrice);
+        UI.WireEnterKey(_txtSearch, () => LoadRooms(_txtSearch.Text.Trim()));
     }
 
     public void LoadData()
+    {
+        LoadRooms(_txtSearch.Text.Trim());
+    }
+
+    private void LoadRooms(string filter = "")
     {
         try
         {
@@ -24,7 +33,13 @@ public partial class AddRoomForm : Form, IPageForm
                          price AS ""Price / Day"",
                          CASE WHEN is_available THEN 'Available' ELSE 'Occupied' END AS ""Status""
                   FROM rooms
-                  ORDER BY room_no");
+                  WHERE (@q = ''
+                         OR room_no ILIKE @like
+                         OR room_type ILIKE @like
+                         OR (CASE WHEN is_available THEN 'Available' ELSE 'Occupied' END) ILIKE @like)
+                  ORDER BY room_no",
+                ("q", filter),
+                ("like", $"%{filter}%"));
         }
         catch (Exception ex)
         {
@@ -43,7 +58,19 @@ public partial class AddRoomForm : Form, IPageForm
             _txtRoomNo.Focus();
             return;
         }
-        if (!decimal.TryParse(_txtPrice.Text.Trim(), out var price) || price < 0)
+        if (roomNo.Length > 20)
+        {
+            UI.ShowWarning("Room No must be 20 characters or fewer.");
+            _txtRoomNo.Focus();
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(roomType))
+        {
+            UI.ShowWarning("Please select a Room Type.");
+            _cboType.Focus();
+            return;
+        }
+        if (!UI.TryParseDecimal(_txtPrice.Text, out var price) || price < 0)
         {
             UI.ShowWarning("Please enter a valid non-negative Price / Day.");
             _txtPrice.Focus();
@@ -86,6 +113,53 @@ public partial class AddRoomForm : Form, IPageForm
     private void OnClearClick(object? sender, EventArgs e)
     {
         ClearForm();
+    }
+
+    private void OnDeleteClick(object? sender, EventArgs e)
+    {
+        var id = _editingId ?? (_grid.CurrentRow is not null ? Convert.ToInt32(_grid.CurrentRow.Cells["ID"].Value) : (int?)null);
+        if (!id.HasValue)
+        {
+            UI.ShowWarning("Please select a room to delete.");
+            return;
+        }
+
+        try
+        {
+            var assignedCount = Convert.ToInt64(Db.Scalar(
+                "SELECT COUNT(*) FROM patients WHERE room_id = @id",
+                ("id", id.Value)) ?? 0);
+
+            if (assignedCount > 0)
+            {
+                UI.ShowWarning("Cannot delete an occupied room. Please discharge or reassign the patient first.");
+                return;
+            }
+
+            var roomNo = _grid.CurrentRow?.Cells["Room No"].Value?.ToString() ?? _txtRoomNo.Text.Trim();
+            if (!UI.Confirm($"Delete room '{roomNo}'?"))
+                return;
+
+            Db.Exec("DELETE FROM rooms WHERE id = @id", ("id", id.Value));
+            UI.ShowInfo($"Room '{roomNo}' deleted successfully.");
+            ClearForm();
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            UI.ShowError("Failed to delete room.", ex);
+        }
+    }
+
+    private void OnSearchClick(object? sender, EventArgs e)
+    {
+        LoadRooms(_txtSearch.Text.Trim());
+    }
+
+    private void OnResetSearchClick(object? sender, EventArgs e)
+    {
+        _txtSearch.Clear();
+        LoadRooms();
     }
 
     private void OnGridCellClick(object? sender, DataGridViewCellEventArgs e)
