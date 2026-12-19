@@ -184,4 +184,9 @@ public sealed class LoginForm : Form
             UI.ShowError("Failed to connect to PostgreSQL database. Make sure Docker is running.", ex);
         }
     }
+
+    private void InitializeComponent()
+    {
+
+    }
 }

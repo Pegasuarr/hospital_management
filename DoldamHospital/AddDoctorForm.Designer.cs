@@ -56,16 +56,16 @@ partial class AddDoctorForm
         _btnClear = new Button();
         _btnDelete = new Button();
         _gridPanel = new Panel();
+        _grid = new DataGridView();
         _searchBar = new FlowLayoutPanel();
         _lblSearch = new Label();
         _txtSearch = new TextBox();
         _btnSearch = new Button();
         _btnReset = new Button();
-        _grid = new DataGridView();
         _formBox.SuspendLayout();
         _gridPanel.SuspendLayout();
-        _searchBar.SuspendLayout();
         ((ISupportInitialize)_grid).BeginInit();
+        _searchBar.SuspendLayout();
         SuspendLayout();
         // 
         // _lblTitle
@@ -229,63 +229,6 @@ partial class AddDoctorForm
         _gridPanel.Size = new Size(880, 465);
         _gridPanel.TabIndex = 0;
         // 
-        // _searchBar
-        // 
-        _searchBar.Controls.Add(_lblSearch);
-        _searchBar.Controls.Add(_txtSearch);
-        _searchBar.Controls.Add(_btnSearch);
-        _searchBar.Controls.Add(_btnReset);
-        _searchBar.Dock = DockStyle.Top;
-        _searchBar.Height = 44;
-        _searchBar.Name = "_searchBar";
-        _searchBar.Padding = new Padding(0, 2, 0, 4);
-        // 
-        // _lblSearch
-        // 
-        _lblSearch.AutoSize = true;
-        _lblSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        _lblSearch.ForeColor = Color.FromArgb(30, 41, 59);
-        _lblSearch.Margin = new Padding(0, 6, 8, 4);
-        _lblSearch.Name = "_lblSearch";
-        _lblSearch.Text = "Search (Name / Specialty / Mobile):";
-        // 
-        // _txtSearch
-        // 
-        _txtSearch.BackColor = Color.White;
-        _txtSearch.BorderStyle = BorderStyle.FixedSingle;
-        _txtSearch.Font = new Font("Segoe UI", 10F);
-        _txtSearch.ForeColor = Color.FromArgb(30, 41, 59);
-        _txtSearch.Name = "_txtSearch";
-        _txtSearch.Size = new Size(220, 25);
-        // 
-        // _btnSearch
-        // 
-        _btnSearch.BackColor = Color.FromArgb(0, 128, 64);
-        _btnSearch.Cursor = Cursors.Hand;
-        _btnSearch.FlatAppearance.BorderSize = 0;
-        _btnSearch.FlatStyle = FlatStyle.Flat;
-        _btnSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        _btnSearch.ForeColor = Color.White;
-        _btnSearch.Name = "_btnSearch";
-        _btnSearch.Size = new Size(95, 30);
-        _btnSearch.Text = "Search";
-        _btnSearch.UseVisualStyleBackColor = false;
-        _btnSearch.Click += OnSearchClick;
-        // 
-        // _btnReset
-        // 
-        _btnReset.BackColor = Color.White;
-        _btnReset.Cursor = Cursors.Hand;
-        _btnReset.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-        _btnReset.FlatStyle = FlatStyle.Flat;
-        _btnReset.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        _btnReset.ForeColor = Color.FromArgb(30, 41, 59);
-        _btnReset.Name = "_btnReset";
-        _btnReset.Size = new Size(85, 30);
-        _btnReset.Text = "Reset";
-        _btnReset.UseVisualStyleBackColor = false;
-        _btnReset.Click += OnResetSearchClick;
-        // 
         // _grid
         // 
         _grid.AllowUserToAddRows = false;
@@ -313,16 +256,84 @@ partial class AddDoctorForm
         _grid.Dock = DockStyle.Fill;
         _grid.EnableHeadersVisualStyles = false;
         _grid.Font = new Font("Segoe UI", 10F);
-        _grid.Location = new Point(0, 12);
+        _grid.Location = new Point(0, 56);
         _grid.MultiSelect = false;
         _grid.Name = "_grid";
         _grid.ReadOnly = true;
         _grid.RowHeadersVisible = false;
         _grid.RowTemplate.Height = 32;
         _grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _grid.Size = new Size(880, 453);
+        _grid.Size = new Size(880, 409);
         _grid.TabIndex = 0;
         _grid.CellClick += OnGridCellClick;
+        // 
+        // _searchBar
+        // 
+        _searchBar.Controls.Add(_lblSearch);
+        _searchBar.Controls.Add(_txtSearch);
+        _searchBar.Controls.Add(_btnSearch);
+        _searchBar.Controls.Add(_btnReset);
+        _searchBar.Dock = DockStyle.Top;
+        _searchBar.Location = new Point(0, 12);
+        _searchBar.Name = "_searchBar";
+        _searchBar.Padding = new Padding(0, 2, 0, 4);
+        _searchBar.Size = new Size(880, 44);
+        _searchBar.TabIndex = 1;
+        // 
+        // _lblSearch
+        // 
+        _lblSearch.AutoSize = true;
+        _lblSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _lblSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _lblSearch.Location = new Point(0, 8);
+        _lblSearch.Margin = new Padding(0, 6, 8, 4);
+        _lblSearch.Name = "_lblSearch";
+        _lblSearch.Size = new Size(248, 19);
+        _lblSearch.TabIndex = 0;
+        _lblSearch.Text = "Search (Name / Specialty / Mobile):";
+        // 
+        // _txtSearch
+        // 
+        _txtSearch.BackColor = Color.White;
+        _txtSearch.BorderStyle = BorderStyle.FixedSingle;
+        _txtSearch.Font = new Font("Segoe UI", 10F);
+        _txtSearch.ForeColor = Color.FromArgb(30, 41, 59);
+        _txtSearch.Location = new Point(259, 5);
+        _txtSearch.Name = "_txtSearch";
+        _txtSearch.Size = new Size(220, 25);
+        _txtSearch.TabIndex = 1;
+        // 
+        // _btnSearch
+        // 
+        _btnSearch.BackColor = Color.FromArgb(0, 128, 64);
+        _btnSearch.Cursor = Cursors.Hand;
+        _btnSearch.FlatAppearance.BorderSize = 0;
+        _btnSearch.FlatStyle = FlatStyle.Flat;
+        _btnSearch.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnSearch.ForeColor = Color.White;
+        _btnSearch.Location = new Point(485, 5);
+        _btnSearch.Name = "_btnSearch";
+        _btnSearch.Size = new Size(95, 30);
+        _btnSearch.TabIndex = 2;
+        _btnSearch.Text = "Search";
+        _btnSearch.UseVisualStyleBackColor = false;
+        _btnSearch.Click += OnSearchClick;
+        // 
+        // _btnReset
+        // 
+        _btnReset.BackColor = Color.White;
+        _btnReset.Cursor = Cursors.Hand;
+        _btnReset.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+        _btnReset.FlatStyle = FlatStyle.Flat;
+        _btnReset.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _btnReset.ForeColor = Color.FromArgb(30, 41, 59);
+        _btnReset.Location = new Point(586, 5);
+        _btnReset.Name = "_btnReset";
+        _btnReset.Size = new Size(85, 30);
+        _btnReset.TabIndex = 3;
+        _btnReset.Text = "Reset";
+        _btnReset.UseVisualStyleBackColor = false;
+        _btnReset.Click += OnResetSearchClick;
         // 
         // AddDoctorForm
         // 
@@ -339,9 +350,9 @@ partial class AddDoctorForm
         _formBox.ResumeLayout(false);
         _formBox.PerformLayout();
         _gridPanel.ResumeLayout(false);
+        ((ISupportInitialize)_grid).EndInit();
         _searchBar.ResumeLayout(false);
         _searchBar.PerformLayout();
-        ((ISupportInitialize)_grid).EndInit();
         ResumeLayout(false);
         PerformLayout();
     }
